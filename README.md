@@ -38,7 +38,9 @@ Hold **Right Ctrl** and press one key below.
 
 ## Setup
 
-Use macOS 14 or later, [Karabiner-Elements](https://karabiner-elements.pqrs.org/) and Xcode or its Command Line Tools with Swift 5.9 or later. The build targets your Mac's architecture. Testing so far covers Apple silicon and Karabiner-Elements 17.0.0.
+Use macOS 14 or later and [Karabiner-Elements](https://karabiner-elements.pqrs.org/) 16.0.0 or later. The rule uses `send_user_command`, [introduced in 16.0.0](https://karabiner-elements.pqrs.org/docs/releasenotes/#karabiner-elements-1600). Complete Karabiner's permission setup before enabling the rule.
+
+To build the app, install Xcode or its Command Line Tools with Swift 5.9 or later. The build targets your Mac's architecture. Testing so far covers Apple silicon and Karabiner-Elements 17.0.0.
 
 ### 1. Build the app and copy the rule
 
@@ -103,7 +105,7 @@ Paste it into the existing rule. The four extra mappings affect all external key
 
 When changing shortcuts, regenerate the template with `sed "s|/user/$(id -u)/|/user/__UID__/|g" build/rule.json > rules/RightCtrlHints.template.json` after running `make rule`.
 
-Run `make test` for the build, state transitions, device matching and JSON checks. The Karabiner CLI also validates the asset when installed at its standard path. Run `make test-ui` in a logged-in desktop session to exercise the panel and socket recovery. This test uses an isolated socket and sends no media actions.
+Run `make test` for the build, state transitions, device matching and JSON checks. It also compares the generated rule with the template after replacing the account ID with `__UID__`. The Karabiner CLI validates the asset when installed at its standard path. Run `make test-ui` in a logged-in desktop session to exercise the panel and socket recovery. This test uses an isolated socket and sends no media actions.
 
 ## License
 

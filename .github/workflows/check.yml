@@ -4,9 +4,12 @@ permissions:
   contents: read
 jobs:
   check:
-    runs-on: macos-15
+    # Run tests on Intel while hosted arm64 runners are capacity constrained.
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
       - run: make test
+      - name: Build and verify the Apple silicon app
+        run: make app ARCH=arm64 APP=build/arm64/RightCtrlHints.app

@@ -42,7 +42,9 @@
 
 ## 安装方法
 
-需要 macOS 14 或更高版本、[Karabiner-Elements](https://karabiner-elements.pqrs.org/)，以及带 Swift 5.9 或更高版本的 Xcode 或命令行工具。构建脚本默认使用本机架构。目前在 Apple 芯片 Mac 和 Karabiner-Elements 17.0.0 上做过测试。
+需要 macOS 14 或更高版本，以及 [Karabiner-Elements](https://karabiner-elements.pqrs.org/) 16.0.0 或更高版本。规则依赖 [16.0.0 版新增的 `send_user_command`](https://karabiner-elements.pqrs.org/docs/releasenotes/#karabiner-elements-1600)。启用规则前，请先按 Karabiner 的提示完成授权。
+
+构建应用还需要带 Swift 5.9 或更高版本的 Xcode 或命令行工具。构建脚本默认使用本机架构。目前在 Apple 芯片 Mac 和 Karabiner-Elements 17.0.0 上做过测试。
 
 ### 1. 构建应用并复制规则
 
@@ -107,7 +109,7 @@ pbcopy < build/custom.json
 
 修改快捷键后，先运行 `make rule`，再用 `sed "s|/user/$(id -u)/|/user/__UID__/|g" build/rule.json > rules/RightCtrlHints.template.json` 更新模板。
 
-运行 `make test` 可检查构建、按键状态、设备匹配和 JSON。若 Karabiner 命令行工具位于标准路径，还会校验规则包。登录图形桌面后可运行 `make test-ui`，通过独立套接字测试提示窗与通信恢复，不触发真实媒体操作。
+运行 `make test` 可检查构建、按键状态、设备匹配和 JSON。测试还会把生成规则中的账户编号替换为 `__UID__`，再与模板逐字节比对。若 Karabiner 命令行工具位于标准路径，还会校验规则包。登录图形桌面后可运行 `make test-ui`，通过独立套接字测试提示窗与通信恢复，不触发真实媒体操作。
 
 ## 许可证
 

@@ -3,7 +3,8 @@ APP := build/RightCtrlHints.app
 BIN := $(APP)/Contents/MacOS/RightCtrlHints
 CLI := /Applications/Karabiner-Elements.app/Contents/Helpers/karabiner_cli
 SOURCES := $(wildcard Sources/*.swift)
-FLAGS := -swift-version 5 -target $(shell uname -m)-apple-macos14.0 -module-cache-path build/module-cache
+ARCH := $(shell uname -m)
+FLAGS := -swift-version 5 -target $(ARCH)-apple-macos14.0 -module-cache-path build/module-cache
 .PHONY: all app rule copy-rule test test-ui
 all: app rule
 app: $(BIN)
@@ -29,6 +30,9 @@ build/tests: $(SOURCES) Tests/Tests.swift Makefile
 
 test: rule build/tests
 	build/tests --logic
+	@sed "s|/user/$$(id -u)/|/user/__UID__/|g" build/rule.json | cmp - rules/RightCtrlHints.template.json || { \
+		echo "Rule template differs from the generated rule. See README.md to regenerate it." >&2; exit 1; \
+	}
 	plutil -lint Info.plist
 	@if [[ -x "$(CLI)" ]]; then "$(CLI)" --lint-complex-modifications "$$PWD/build/RightCtrlHints.json"; fi
 
