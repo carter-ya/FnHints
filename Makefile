@@ -17,9 +17,11 @@ $(BIN): $(SOURCES) Makefile Info.plist LICENSE
 	codesign --force --sign - "$(APP)"
 	codesign --verify --strict "$(APP)"
 
+# Capture each export before opening its destination so a failed or empty
+# export cannot truncate a previously generated rule.
 rule: $(BIN)
-	"$(BIN)" --rule > build/rule.json
-	"$(BIN)" --asset > build/RightCtrlHints.json
+	@json=$$("$(BIN)" --rule) && test -n "$$json" && printf '%s\n' "$$json" > build/rule.json
+	@json=$$("$(BIN)" --asset) && test -n "$$json" && printf '%s\n' "$$json" > build/RightCtrlHints.json
 
 copy-rule: rule
 	pbcopy < build/rule.json

@@ -112,14 +112,21 @@ final class Agent: NSObject, NSApplicationDelegate {
 #else
   let arguments = Array(CommandLine.arguments.dropFirst())
   if let flag = arguments.first, ["--rule", "--asset", "--swap"].contains(flag) {
+    var data: Data
     do {
-      let data = try Karabiner.export(arguments)
-      print(String(decoding: data, as: UTF8.self))
-      exit(0)
+      data = try Karabiner.export(arguments)
     } catch {
       fputs(error.localizedDescription + "\n", stderr)
       exit(64)
     }
+    data.append(0x0A)
+    do {
+      try FileHandle.standardOutput.write(contentsOf: data)
+    } catch {
+      fputs("Cannot write Karabiner JSON: \(error.localizedDescription)\n", stderr)
+      exit(74)
+    }
+    exit(0)
   }
 #endif
 let app = NSApplication.shared
