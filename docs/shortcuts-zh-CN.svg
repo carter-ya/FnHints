@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 262" width="1200" height="262" role="img" aria-labelledby="title">
+  <title id="title">按住右 Ctrl，按 F11 减小音量</title>
+  <defs>
+    <linearGradient id="sky" x1="0%" y1="10%" x2="100%" y2="80%">
+      <stop stop-color="#142443"/><stop offset=".56" stop-color="#304b88"/><stop offset="1" stop-color="#478795"/>
+    </linearGradient>
+    <radialGradient id="glow"><stop stop-color="#a0a8ff" stop-opacity=".55"/><stop offset="1" stop-color="#899cff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="panel" x2="1" y2=".3"><stop stop-color="#202738"/><stop offset=".65" stop-color="#2a3043"/><stop offset="1" stop-color="#243344"/></linearGradient>
+    <linearGradient id="blue" x2="0" y2="1"><stop stop-color="#1569df"/><stop offset="1" stop-color="#0756c0"/></linearGradient>
+  </defs>
+  <rect width="1200" height="262" rx="22" fill="url(#sky)"/>
+  <ellipse cx="412" cy="131" rx="406" ry="131" fill="url(#glow)"/>
+  <g text-anchor="middle" font-family="Arial, PingFang SC, sans-serif" fill="#fff" font-weight="600">
+    <g font-size="23">
+      <rect x="374" y="29" width="153" height="47" rx="11" fill="#101c36" fill-opacity=".68" stroke="#b9cffa"/>
+      <text x="450" y="60">右 Ctrl</text>
+      <path d="M541 52h18m-9-9v18" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+      <rect x="573" y="29" width="75" height="47" rx="11" fill="#095bcf" stroke="#a2daff" stroke-width="1.5"/>
+      <text x="610" y="60">F11</text>
+      <path d="M668 52h36m-10-10 10 10-10 10" stroke="#e8eeff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <text x="726" y="60" text-anchor="start" font-weight="500">减小音量</text>
+    </g>
+    <rect x="33" y="108" width="1134" height="132" rx="26" fill="#0a112c" opacity=".22"/>
+    <rect x="32" y="101" width="1136" height="132" rx="26" fill="url(#panel)" stroke="#ffffff" stroke-opacity=".35" stroke-width="1.5"/>
+    <path d="M232 128v78M416 128v78M600 128v78M876 128v78" stroke="#fff" stroke-opacity=".2"/>
+    <rect x="973" y="112" width="82" height="110" rx="16" fill="url(#blue)" stroke="#80cbff" stroke-width="1.5"/>
+    <g transform="translate(94 0)">
+      <text y="140" font-size="16" fill="#c4ccdb">F1</text>
+      <g transform="translate(-16 149)" stroke="white" fill="none" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(16 16) scale(0.73)"><circle r="6"/><path transform="rotate(0)" d="M0 -10v-3"/><path transform="rotate(45)" d="M0 -10v-3"/><path transform="rotate(90)" d="M0 -10v-3"/><path transform="rotate(135)" d="M0 -10v-3"/><path transform="rotate(180)" d="M0 -10v-3"/><path transform="rotate(225)" d="M0 -10v-3"/><path transform="rotate(270)" d="M0 -10v-3"/><path transform="rotate(315)" d="M0 -10v-3"/></g></g>
+      <text y="206" font-size="16" font-weight="500">亮度减</text>
+    </g>
+    <g transform="translate(186 0)">
+      <text y="140" font-size="16" fill="#c4ccdb">F2</text>
+      <g transform="translate(-16 149)" stroke="white" fill="none" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(16 16) scale(1)"><circle r="6"/><path transform="rotate(0)" d="M0 -10v-3"/><path transform="rotate(45)" d="M0 -10v-3"/><path transform="rotate(90)" d="M0 -10v-3"/><path transform="rotate(135)" d="M0 -10v-3"/><path transform="rotate(180)" d="M0 -10v-3"/><path transform="rotate(225)" d="M0 -10v-3"/><path transform="rotate(270)" d="M0 -10v-3"/><path transform="rotate(315)" d="M0 -10v-3"/></g></g>
+      <text y="206" font-size="16" font-weight="500">亮度加</text>
+    </g>
+    <g transform="translate(278 0)">
+      <text y="140" font-size="16" fill="#c4ccdb">F3</text>
+      <g transform="translate(-16 149)" stroke="white" fill="none" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="28" height="22" rx="4"/><path d="M2 15h28M12 5v10m7 0v12"/></g>
+      <text y="206" font-size="16" font-weight="500">调度中心</text>
+    </g>
+    <g transform="translate(370 0)">
+      <text y="140" font-size="16" fill="#c4ccdb">F4</text>
+      <g transform="translate(-16 149)" stroke="white" fill="none" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6" rx="1.6" fill="white" stroke="none"/><rect x="4" y="13" width="6" height="6" rx="1.6" fill="white" stroke="none"/><rect x="4" y="22" width="6" height="6" rx="1.6" fill="white" stroke="none"/><rect x="13" y="4" width="6" height="6" rx="1.6" fill="white" stroke="none"/><rect x="13" y="13" width="6" height="6" rx="1.6" fill="white" stroke="none"/><rect x="13" y="22" width="6" height="6" rx="1.6" fill="white" stroke="none"/><rect x="22" y="4" width="6" height="6" rx="1.6" fill="white" stroke="none"/><rect x="22" y="13" width="6" height="6" rx="1.6" fill="white" stroke="none"/><rect x="22" y="22" width="6" height="6" rx="1.6" fill="white" stroke="none"/></g>
+      <text y="206" font-size="16" font-weight="500">应用</text>
+    </g>
+    <g transform="translate(462 0)">
+      <text y="140" font-size="16" fill="#c4ccdb">F5</text>
+      <g transform="translate(-16 149)" stroke="white" fill="none" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="11" y="2" width="10" height="18" rx="5"/><path d="M7 14v1a9 9 0 0 0 18 0v-1m-9 10v5m-5 0h10"/></g>
+      <text y="206" font-size="16" font-weight="500">听写</text>
+    </g>
+    <g transform="translate(554 0)">
+      <text y="140" font-size="16" fill="#c4ccdb">F6</text>
+      <g transform="translate(-16 149)" stroke="white" fill="none" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M26 21A13 13 0 0 1 11 4a12.5 12.5 0 1 0 15 17Z"/></g>
+      <text y="206" font-size="16" font-weight="500">勿扰模式</text>
+    </g>
+    <g transform="translate(646 0)">
+      <text y="140" font-size="16" fill="#c4ccdb">F7</text>
+      <g transform="translate(-16 149)" stroke="white" fill="none" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path fill="white" d="M7 6v20M26 6 10 16l16 10z"/><path d="M6 6v20"/></g>
+      <text y="206" font-size="16" font-weight="500">上一首</text>
+    </g>
+    <g transform="translate(738 0)">
+      <text y="140" font-size="16" fill="#c4ccdb">F8</text>
+      <g transform="translate(-16 149)" stroke="white" fill="none" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path fill="white" d="M4 6v20l13-10zM21 6v20h2V6zM28 6v20h1V6z"/></g>
+      <text y="206" font-size="16" font-weight="500">播放 / 暂停</text>
+    </g>
+    <g transform="translate(830 0)">
+      <text y="140" font-size="16" fill="#c4ccdb">F9</text>
+      <g transform="translate(-16 149)" stroke="white" fill="none" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path fill="white" d="M25 6v20M6 6l16 10L6 26z"/><path d="M26 6v20"/></g>
+      <text y="206" font-size="16" font-weight="500">下一首</text>
+    </g>
+    <g transform="translate(922 0)">
+      <text y="140" font-size="16" fill="#c4ccdb">F10</text>
+      <g transform="translate(-16 149)" stroke="white" fill="none" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path fill="white" stroke-width="1" d="M2 12h5l8-7v22l-8-7H2z"/><path d="m21 12 8 8m0-8-8 8"/></g>
+      <text y="206" font-size="16" font-weight="500">静音</text>
+    </g>
+    <g transform="translate(1014 0)">
+      <text y="140" font-size="16" fill="#ffffff">F11</text>
+      <g transform="translate(-16 149)" stroke="white" fill="none" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path fill="white" stroke-width="1" d="M2 12h5l8-7v22l-8-7H2z"/><path d="M20 11q5 5 0 10"/></g>
+      <text y="206" font-size="16" font-weight="500">音量减</text>
+    </g>
+    <g transform="translate(1106 0)">
+      <text y="140" font-size="16" fill="#c4ccdb">F12</text>
+      <g transform="translate(-16 149)" stroke="white" fill="none" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path fill="white" stroke-width="1" d="M2 12h5l8-7v22l-8-7H2z"/><path d="M19 12q4 4 0 8m4-11q6 7 0 14m4-17q8 10 0 20"/></g>
+      <text y="206" font-size="16" font-weight="500">音量加</text>
+    </g>
+  </g>
+</svg>
