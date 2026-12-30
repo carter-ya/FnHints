@@ -1,0 +1,109 @@
+// SPDX-License-Identifier: LicenseRef-MITNC-1.0
+
+import AppKit
+
+private let usesChinese = Locale.preferredLanguages.first?.hasPrefix("zh") == true
+let hints = Shortcut.all.map { ($0.symbol, usesChinese ? $0.chinese : $0.english) }
+
+final class HUD: NSPanel {
+  private var tiles: [NSView] = []
+  private(set) var lit = Set<Int>()
+  func highlight(_ next: Set<Int>) {
+    guard next != lit else { return }
+    for (i, view) in tiles.enumerated() where next.contains(i + 1) != lit.contains(i + 1) {
+      view.isHidden = !next.contains(i + 1)
+    }
+    lit = next
+  }
+  func marked(_ n: Int) -> Bool { tiles.indices.contains(n - 1) && !tiles[n - 1].isHidden }
+  override var canBecomeKey: Bool { false }
+  override var canBecomeMain: Bool { false }
+  init() {
+    super.init(
+      contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered,
+      defer: false)
+    level = .popUpMenu
+    collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle, .stationary]
+    hidesOnDeactivate = false
+    isReleasedWhenClosed = false
+    isOpaque = false
+    backgroundColor = .clear
+    hasShadow = true
+    ignoresMouseEvents = true
+    animationBehavior = .none
+    appearance = NSAppearance(named: .darkAqua)
+    title = usesChinese ? "右 Ctrl 快捷键" : "Right Control shortcuts"
+  }
+  func present() {
+    let point = NSEvent.mouseLocation
+    guard let screen = NSScreen.screens.first(where: { $0.frame.contains(point) }) ?? NSScreen.main
+    else { return }
+    let frame = screen.visibleFrame
+    let cols = frame.width >= 930 ? 12 : (frame.width >= 500 ? 6 : 4)
+    let rows = 12 / cols
+    let w = min(83, floor((frame.width - 50) / CGFloat(cols)))
+    let width = w * CGFloat(cols) + 24
+    let height = CGFloat(96 * rows + 18)
+    let rect = NSRect(
+      x: round(frame.midX - width / 2), y: frame.minY + 32, width: width, height: height)
+    if self.frame.size != rect.size || contentView == nil {
+      setFrame(rect, display: false)
+      let bg = NSVisualEffectView(frame: NSRect(origin: .zero, size: rect.size))
+      bg.material = .hudWindow
+      bg.state = .active
+      bg.blendingMode = .behindWindow
+      bg.wantsLayer = true
+      bg.layer?.cornerRadius = 21
+      bg.layer?.cornerCurve = .continuous
+      bg.layer?.masksToBounds = true
+      bg.layer?.borderWidth = 1
+      bg.layer?.borderColor = NSColor.white.withAlphaComponent(0.22).cgColor
+      contentView = bg
+      tiles.removeAll()
+      lit.removeAll()
+      func label(_ s: String, _ x: CGFloat, _ y: CGFloat, _ font: NSFont, _ opacity: CGFloat) {
+        let l = NSTextField(labelWithString: s)
+        l.frame = NSRect(x: x, y: y, width: w, height: 19)
+        l.font = font
+        l.maximumNumberOfLines = 1
+        l.lineBreakMode = .byTruncatingTail
+        l.alignment = .center
+        l.textColor = NSColor.white.withAlphaComponent(opacity)
+        bg.addSubview(l)
+      }
+      for (i, h) in hints.enumerated() {
+        let x = 12 + w * CGFloat(i % cols)
+        let y = height - 105 - CGFloat(96 * (i / cols))
+        if i % cols != 0 && [2, 4, 6, 9].contains(i) {
+          let line = NSView(frame: NSRect(x: x, y: y + 15, width: 1, height: 66))
+          line.wantsLayer = true
+          line.layer?.backgroundColor = NSColor.white.withAlphaComponent(0.18).cgColor
+          bg.addSubview(line)
+        }
+        let tile = NSView(frame: NSRect(x: x + 3, y: y + 3, width: w - 6, height: 90))
+        tile.wantsLayer = true
+        tile.layer?.cornerRadius = 14
+        tile.layer?.cornerCurve = .continuous
+        tile.layer?.backgroundColor =
+          NSColor(srgbRed: 0.02, green: 0.36, blue: 0.79, alpha: 0.96).cgColor
+        tile.layer?.borderWidth = 1
+        tile.layer?.borderColor = NSColor(srgbRed: 0.46, green: 0.82, blue: 1, alpha: 0.9).cgColor
+        tile.isHidden = true
+        tiles.append(tile)
+        bg.addSubview(tile)
+        label(
+          "F" + String(i + 1), x, y + 68, .monospacedDigitSystemFont(ofSize: 12, weight: .semibold),
+          0.74)
+        let icon = NSImageView(frame: NSRect(x: x + (w - 34) / 2, y: y + 34, width: 34, height: 32))
+        icon.image = NSImage(systemSymbolName: h.0, accessibilityDescription: h.1)
+        icon.symbolConfiguration = NSImage.SymbolConfiguration(pointSize: 20, weight: .medium)
+        icon.contentTintColor = .white
+        bg.addSubview(icon)
+        label(h.1, x, y + 9, .systemFont(ofSize: w < 70 ? 10 : 12, weight: .medium), 0.95)
+      }
+    } else {
+      setFrameOrigin(rect.origin)
+    }
+    orderFrontRegardless()
+  }
+}
