@@ -2,8 +2,38 @@
 
 import AppKit
 
-private let usesChinese = Locale.preferredLanguages.first?.hasPrefix("zh") == true
-let hints = Shortcut.all.map { ($0.symbol, usesChinese ? $0.chinese : $0.english) }
+private let panelText = PanelText.preferred(Locale.preferredLanguages)
+let hints = Array(zip(Shortcut.all.map(\.symbol), panelText.labels))
+
+struct PanelLayout {
+  let columns: Int
+  let tileWidth: CGFloat
+  let font: NSFont
+
+  init(labels: [String], screenWidth: CGFloat) {
+    // Keep each row aligned and leave space for the highlight around the longest label.
+    let available = screenWidth - 50
+    for count in [12, 6, 4, 3, 2, 1] {
+      let limit = floor(available / CGFloat(count))
+      guard limit >= 73 else { continue }
+      for size: CGFloat in [12, 11, 10] {
+        let candidate = NSFont.systemFont(ofSize: size, weight: .medium)
+        let longest = labels.map { ($0 as NSString).size(withAttributes: [.font: candidate]).width }
+          .max() ?? 0
+        let required = ceil(longest) + 10
+        if required <= limit {
+          columns = count
+          tileWidth = min(limit, max(83, required))
+          font = candidate
+          return
+        }
+      }
+    }
+    columns = 1
+    tileWidth = max(1, available)
+    font = .systemFont(ofSize: 10, weight: .medium)
+  }
+}
 
 final class HUD: NSPanel {
   private var tiles: [NSView] = []
@@ -32,16 +62,17 @@ final class HUD: NSPanel {
     ignoresMouseEvents = true
     animationBehavior = .none
     appearance = NSAppearance(named: .darkAqua)
-    title = usesChinese ? "右 Ctrl 快捷键" : "Right Control shortcuts"
+    title = panelText.title
   }
   func present() {
     let point = NSEvent.mouseLocation
     guard let screen = NSScreen.screens.first(where: { $0.frame.contains(point) }) ?? NSScreen.main
     else { return }
     let frame = screen.visibleFrame
-    let cols = frame.width >= 930 ? 12 : (frame.width >= 500 ? 6 : 4)
+    let layout = PanelLayout(labels: panelText.labels, screenWidth: frame.width)
+    let cols = layout.columns
     let rows = 12 / cols
-    let w = min(83, floor((frame.width - 50) / CGFloat(cols)))
+    let w = layout.tileWidth
     let width = w * CGFloat(cols) + 24
     let height = CGFloat(96 * rows + 18)
     let rect = NSRect(
@@ -99,7 +130,7 @@ final class HUD: NSPanel {
         icon.symbolConfiguration = NSImage.SymbolConfiguration(pointSize: 20, weight: .medium)
         icon.contentTintColor = .white
         bg.addSubview(icon)
-        label(h.1, x, y + 9, .systemFont(ofSize: w < 70 ? 10 : 12, weight: .medium), 0.95)
+        label(h.1, x, y + 9, layout.font, 0.95)
       }
     } else {
       setFrameOrigin(rect.origin)

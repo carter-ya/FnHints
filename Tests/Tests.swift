@@ -7,6 +7,7 @@ func check(_ ok: Bool, _ description: String) {
 }
 func testLogic() {
   testRules()
+  testPanelText()
   let keyboard: [String: Any] = ["PrimaryUsagePage": 1, "PrimaryUsage": 6]
   let matches = DisconnectWatch.isExternalKeyboard
   check(matches(keyboard), "keyboard without vendor ID")
@@ -161,6 +162,39 @@ final class DesktopTests {
   func cleanup() { _ = rmdir(dir) }
 }
 
+func testPanelText() {
+  let languages = [
+    "en-US": "en", "zh": "zh-Hans", "zh-CN": "zh-Hans", "zh-SG": "zh-Hans",
+    "zh-TW": "zh-Hant", "zh_HK": "zh-Hant", "zh-MO": "zh-Hant",
+    "zh-Hans-TW": "zh-Hans", "zh-Hant-CN": "zh-Hant", "ja-JP": "ja", "ko-KR": "ko",
+    "es-MX": "es", "de-DE": "de", "fr-CA": "fr", "it-IT": "it", "pt-BR": "pt",
+    "pt-PT": "pt", "ru-RU": "ru", "ar-EG": "ar", "hi-IN": "hi", "id-ID": "id",
+    "tr-TR": "tr", "vi-VN": "vi",
+  ]
+  let texts = PanelText.translations
+  check(Set(languages.values) == Set(texts.keys), "language coverage")
+  for (locale, code) in languages {
+    check(PanelText.preferred([locale]) == texts[code], "locale \(locale)")
+  }
+  check(PanelText.preferred(["zz", "ko", "en"]) == texts["ko"], "preference order")
+  check(PanelText.preferred(["zz"]) == texts["en"] && PanelText.preferred([]) == texts["en"],
+    "English fallback")
+  for (code, text) in texts {
+    check(!text.title.isEmpty && text.labels.count == Shortcut.all.count, "panel text \(code)")
+    check(text.labels.allSatisfy { !$0.isEmpty }, "empty label \(code)")
+    for width: CGFloat in [375, 500, 930, 1280, 1920] {
+      let layout = PanelLayout(labels: text.labels, screenWidth: width)
+      check(12 % layout.columns == 0 && CGFloat(layout.columns) * layout.tileWidth + 50 <= width,
+        "panel width \(code)")
+      for label in text.labels {
+        let size = (label as NSString).size(withAttributes: [.font: layout.font])
+        check(size.width + 10 <= layout.tileWidth, "clipped label \(code) \(label)")
+      }
+    }
+  }
+  print("PASS \(texts.count) localizations, regional variants, fallback and label widths")
+}
+
 func testRules() {
   typealias Object = Karabiner.Object
   func decode(_ args: [String]) -> Object {
@@ -205,7 +239,21 @@ func testRules() {
       check(Button.parse(payload) == Button(key: key, down: pressed), "wire protocol")
     }
   }
-  let custom = decode(["--rule", "--swap", "1234", "5678"])["manipulators"] as! [Object]
+  let standalone = decode(["--rule", "--standalone"])
+  let plainAsset = decode(["--asset", "--standalone"])
+  check((plainAsset["rules"] as! NSArray).isEqual(to: [standalone]), "standalone asset")
+  let plain = standalone["manipulators"] as! [Object]
+  check(plain.count == 12, "standalone must leave Right Control alone")
+  for (index, mapping) in plain.enumerated() {
+    var expected = mappings[index + 1]
+    expected["to"] = [(expected["to"] as! [Object])[1]]
+    expected.removeValue(forKey: "to_after_key_up")
+    check((mapping as NSDictionary).isEqual(to: expected), "standalone F\(index + 1)")
+  }
+  let swap = ["--swap", "1234", "5678"]
+  let custom = decode(["--rule"] + swap)["manipulators"] as! [Object]
+  let plainCustom = decode(["--rule", "--standalone"] + swap)["manipulators"] as! [Object]
+  check((plainCustom as NSArray).isEqual(to: plain + custom.suffix(4)), "standalone swaps")
   check(
     custom.count == 17 && (mappings as NSArray).isEqual(to: Array(custom.prefix(13))),
     "optional additions")
@@ -225,10 +273,12 @@ func testRules() {
     check(seen.insert(from).inserted && pairs[from] == to, "modifier pairing")
   }
   for invalid in [
+    ["--standalone"], ["--rule", "--standalone", "--standalone"],
+    ["--asset", "--standalone", "--swap", "1234"], ["--rule", "--unknown"],
     ["--asset", "--swap"], ["--rule", "--swap", "0", "1"], ["--rule", "--swap", "2", "65536"],
     ["--rule", "--swap", "-1", "abc"],
   ] {
     check((try? Karabiner.export(invalid)) == nil, "invalid swap parameters")
   }
-  print("PASS rule exports, external scope, all actions, socket payloads and optional swaps")
+  print("PASS panel and standalone rules, external scope, actions, payloads and optional swaps")
 }

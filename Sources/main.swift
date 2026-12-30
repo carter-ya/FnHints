@@ -111,7 +111,7 @@ final class Agent: NSObject, NSApplicationDelegate {
   }
 #else
   let arguments = Array(CommandLine.arguments.dropFirst())
-  if let flag = arguments.first, ["--rule", "--asset", "--swap"].contains(flag) {
+  if let flag = arguments.first, ["--rule", "--asset", "--standalone", "--swap"].contains(flag) {
     var data: Data
     do {
       data = try Karabiner.export(arguments)
