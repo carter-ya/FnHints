@@ -1,6 +1,6 @@
 # RightCtrlHints
 
-[简体中文](README.zh-CN.md) · [Setup](#setup) · [Standalone rule](rules/RightCtrlHints.standalone.json) · [License](LICENSE)
+[简体中文](README.zh-CN.md) · [Setup](#setup) · [Start at login](#start-at-login) · [Standalone rule](rules/RightCtrlHints.standalone.json) · [License](LICENSE)
 
 **Use a Windows keyboard on your Mac? Hold Right Ctrl to see your Mac shortcuts.**
 
@@ -71,7 +71,17 @@ In Karabiner-Elements, go to **Complex Modifications → Add your own rule**, re
 
 #### 3. Start the panel
 
-Copy `build/RightCtrlHints.app` to Applications in Finder and open it. The locally signed app runs without a Dock icon. Hold Right Ctrl to check the panel. For automatic startup, add the installed copy under **System Settings → General → Login Items**.
+Copy `build/RightCtrlHints.app` to Applications and open the installed copy. The locally signed app runs without a Dock icon. Hold Right Ctrl to check the panel.
+
+## Start at login
+
+**Optional for the panel (B).** If you use the standalone rule (A), skip this step. Karabiner-Elements handles the shortcuts on its own.
+
+1. Open **Apple menu → System Settings → General → Login Items & Extensions**. On some macOS versions, the last item is called **Login Items**.
+2. Under **Open at Login**, click **+**. Select `RightCtrlHints.app` in **Applications** and click **Add**. Use the installed copy so rebuilding or cleaning the project's `build/` folder won't affect startup.
+3. The next time you log in, hold **Right Ctrl** on an external keyboard for **0.5 seconds**. The panel should appear without opening the app manually.
+
+To turn off automatic startup, select **RightCtrlHints** in the same list and click **−**. This leaves your Karabiner rule enabled. See [Apple's login items guide](https://support.apple.com/guide/mac-help/mh15189/mac).
 
 ## Panel rule files
 

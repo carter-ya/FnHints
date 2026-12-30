@@ -1,6 +1,6 @@
 # RightCtrlHints
 
-[English](README.md) · [安装方法](#安装方法) · [独立规则](rules/RightCtrlHints.standalone.json) · [许可证](LICENSE)
+[English](README.md) · [安装方法](#安装方法) · [开机自启](#开机自启) · [独立规则](rules/RightCtrlHints.standalone.json) · [许可证](LICENSE)
 
 **用 Windows 键盘接 Mac，想调音量却不知道该按哪个键？长按右 Ctrl，就能看到整排快捷键。**
 
@@ -75,7 +75,17 @@ make copy-rule
 
 #### 3. 启动提示窗
 
-在访达中把 `build/RightCtrlHints.app` 复制到「应用程序」后打开。应用使用本地临时签名，运行时不显示 Dock 图标。长按右 Ctrl 即可检查提示窗。如需登录时自动启动，在「系统设置 → 通用 → 登录项」中添加这份应用。
+把 `build/RightCtrlHints.app` 复制到「应用程序」，然后打开安装好的副本。应用使用本地临时签名，运行时不显示 Dock 图标。长按右 Ctrl 即可检查提示窗。
+
+## 开机自启
+
+**使用提示窗（方式 B）时可选。** 添加登录项后，macOS 会在你登录账户时自动启动 RightCtrlHints。使用独立规则（方式 A）时，快捷键由 Karabiner-Elements 处理，可跳过这一步。
+
+1. 打开「苹果菜单 → 系统设置 → 通用 → 登录项与扩展」。部分 macOS 版本中，最后一项叫「登录项」。
+2. 在「登录时打开」列表下方点按 **＋**，选择「应用程序」中的 `RightCtrlHints.app`，再点按「添加」。请选择安装好的副本，以免清理项目的 `build/` 目录时影响自启。
+3. 下次登录后，无需手动打开应用，在外接键盘上按住 **右 Ctrl 0.5 秒**，确认提示窗出现。
+
+如需关闭自启，在同一列表中选中 **RightCtrlHints**，点按 **−** 即可。Karabiner 规则仍会生效。详见 [Apple 登录项设置指南](https://support.apple.com/zh-cn/guide/mac-help/mh15189/mac)。
 
 ## 提示窗规则文件
 
