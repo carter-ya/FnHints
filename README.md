@@ -46,8 +46,8 @@ Download **`FnHints.dmg`** and **`FnHints.dmg.sha256`** from the same [GitHub re
 
 1. Install [Karabiner-Elements](https://karabiner-elements.pqrs.org/) 16 or later, complete the permission prompts and turn on **Devices → Modify events** for your external keyboards.
 2. Open the DMG, drag **FnHints** to **Applications**, then launch the installed copy. Quit any older copy first. If macOS cannot verify the developer, see [First launch](#first-launch). **Shortcuts & Keyboards** opens on first launch. Reopen it from the Fn icon in the menu bar.
-3. Click a key in the **Windows keyboard** row and pick a layout for each keyboard model. Uncheck **Show shortcuts after holding for 0.5 seconds** for shortcuts only. Click **Save Preset and Open Karabiner**.
-4. In **Complex Modifications → Add predefined rule**, enable **FnHints**. Test **trigger + F11** to lower the volume. With the panel enabled, hold the trigger for half a second to see the shortcuts.
+3. Click a key in the **Windows keyboard** row and pick a layout for each keyboard model. Uncheck **Show shortcuts after holding for 0.5 seconds** for shortcuts only. Click **Save, Copy Rule and Open Karabiner**. Each click copies one combined rule, even when the preset has not changed.
+4. In **Complex Modifications → Add your own rule**, replace the sample with the copied rule and save. Alternatively, enable **FnHints** under **Add predefined rule**. Use only one of these methods. Test **trigger + F11** to lower the volume. With the panel enabled, hold the trigger for half a second to see the shortcuts.
 
 **Upgrading from RightCtrlHints** — Quit the old app before starting FnHints. Existing active rules keep working. If there is no FnHints preset, the app reads your original `RightCtrlHints.generated.json`. Saving creates `FnHints.generated.json` and leaves the old file intact. Check Login Items if the old app started at login.
 
@@ -86,11 +86,13 @@ make app
 
 Drag `build/FnHints.app` into Applications and follow the setup steps above. The panel requires [send_user_command in Karabiner 16](https://karabiner-elements.pqrs.org/docs/releasenotes/#karabiner-elements-1600). Native Liquid Glass requires Xcode 26 or later and macOS 26 or later. Older versions use frosted glass.
 
-[GitHub Actions](https://github.com/carter-ya/FnHints/actions/workflows/check.yml) builds the universal installer on a GitHub-hosted macOS runner. Manual runs and pushes to `release/` branches produce a `FnHints-universal` test artifact. Push a version tag matching `Info.plist` (for example, `v1.6`) to publish. CI verifies both architectures, signatures and disk image, then a separate job rechecks SHA-256 and publishes those exact files to GitHub Releases.
+[GitHub Actions](https://github.com/carter-ya/FnHints/actions/workflows/check.yml) builds the universal installer on a GitHub-hosted macOS runner. Manual runs and pushes to `release/` branches produce a `FnHints-universal` test artifact. Push a version tag matching `Info.plist` (for example, `v1.6.1`) to publish. CI verifies both architectures, signatures and disk image, then a separate job rechecks SHA-256 and publishes those exact files to GitHub Releases.
 
 ## Start at login
 
-In **Shortcuts & Keyboards**, check **Start FnHints at login** for the panel. Uncheck it to turn it off. If macOS requests approval, open **System Settings → General → Login Items & Extensions**. You can also [add the app manually](https://support.apple.com/guide/mac-help/mh15189/mac). Shortcuts-only mode needs no login item.
+In **Shortcuts & Keyboards**, check **Start FnHints at login** for the panel. Uncheck it to turn it off. If macOS requests approval, open **System Settings → General → Login Items & Extensions**. Shortcuts-only mode needs no login item.
+
+If FnHints cannot read or change the login item, click **Manage Login Items in System Settings…**. In the [Open at Login list](https://support.apple.com/guide/mac-help/mh15189/mac), click **+** to add your installed FnHints.app or select it and click **−** to remove it. Use this list to verify the current setting.
 
 ## Panel rule files
 

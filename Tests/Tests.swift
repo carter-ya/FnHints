@@ -1,11 +1,17 @@
 // SPDX-License-Identifier: LicenseRef-MITNC-1.0
 
 import AppKit
+import ServiceManagement
 
 func check(_ ok: Bool, _ description: String) {
   if !ok { fatalError(description) }
 }
 func testLogic() {
+  check(LoginControl.mode(.notRegistered, failed: false) == .toggle, "register available")
+  check(LoginControl.mode(.enabled, failed: false) == .toggle, "unregister available")
+  check(LoginControl.mode(.requiresApproval, failed: true) == .approve, "approval takes priority")
+  check(LoginControl.mode(.notFound, failed: false) == .settings, "unavailable service")
+  check(LoginControl.mode(.notRegistered, failed: true) == .settings, "failed registration")
   testRules()
   try! testTriggers()
   testKeyboards()
@@ -139,6 +145,7 @@ final class DesktopTests {
     testLogic()
     testSwapPicker()
     testMenuIcon()
+    MainActor.assumeIsolated { try! testPresetClipboard() }
     for (symbol, _) in hints {
       check(NSImage(systemSymbolName: symbol, accessibilityDescription: nil) != nil, symbol)
     }
@@ -556,4 +563,38 @@ func testMenuIcon() {
   check(alpha(6, 1) < 0.2 && alpha(13, 1) < 0.2, "indicator gaps")
   check(alpha(2, 10) > 0.8 && alpha(4, 10) < 0.2 && alpha(15, 13) < 0.2, "Fn cutouts")
   print("PASS FnHints monochrome menu bar template and letter cutouts")
+}
+
+@MainActor
+func testPresetClipboard() throws {
+  let clipboard = NSPasteboard.withUniqueName()
+  let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+  let file = dir.appendingPathComponent("FnHints.generated.json")
+  defer {
+    clipboard.releaseGlobally()
+    try? FileManager.default.removeItem(at: dir)
+  }
+  for standalone in [true, false] {
+    for key in Trigger.allCases {
+      for swaps in [[], [Karabiner.Device(vendor: 12, product: 34)]] {
+        let preset = Preset(standalone: standalone, trigger: key, swaps: swaps)
+        for _ in 0..<2 {
+          clipboard.clearContents()
+          check(clipboard.setString("old", forType: .string), "seed private clipboard")
+          check(try preset.saveAndCopy(to: file, clipboard: clipboard), "copy on every click")
+          let string = clipboard.string(forType: .string)!
+          let copied = try JSONSerialization.jsonObject(with: Data(string.utf8)) as! NSDictionary
+          let asset = try JSONSerialization.jsonObject(with: Data(contentsOf: file)) as! Karabiner.Object
+          let rules = asset["rules"] as! [Karabiner.Object]
+          check(copied.isEqual(to: rules[0]) && copied["manipulators"] != nil && copied["rules"] == nil,
+            "paste only one rule matching the saved preset")
+        }
+      }
+    }
+  }
+  try Data("{}".utf8).write(to: file)
+  let count = clipboard.changeCount
+  check((try? Preset().saveAndCopy(to: file, clipboard: clipboard)) == nil, "save refused")
+  check(clipboard.changeCount == count, "failed save leaves clipboard untouched")
+  print("PASS private clipboard, all 32 combinations, repeated copy and failed save")
 }

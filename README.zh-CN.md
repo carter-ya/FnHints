@@ -50,8 +50,8 @@
 
 1. 安装 [Karabiner-Elements](https://karabiner-elements.pqrs.org/) 16 或更高版本，按提示完成授权。在「设备」中为外接键盘打开「修改事件」。
 2. 打开 DMG，把 **FnHints** 拖进「应用程序」，再从「应用程序」打开。升级前先退出旧版。若提示无法验证开发者，见[首次打开](#首次打开)。首次启动会显示「快捷键与键盘设置」，以后可从菜单栏的 Fn 图标打开。
-3. 在「Windows 键盘」一行点选实体键帽，按需为各型号切换布局。取消勾选「长按 0.5 秒显示快捷键提示窗」可仅使用快捷键。点 **「保存预设并打开 Karabiner」**。
-4. 在 Karabiner 的「复杂修改 → 添加预设规则」中启用 **FnHints**。按 **触发键 + F11** 测试音量。启用提示窗时，长按触发键半秒即可查看快捷键。
+3. 在「Windows 键盘」一行点选实体键帽，按需为各型号切换布局。取消勾选「长按 0.5 秒显示快捷键提示窗」可仅使用快捷键。点 **「保存、复制规则并打开 Karabiner」**。每次点击都会把当前的单条合并规则写入剪贴板，即使预设没有变化。
+4. 在 Karabiner 的「复杂修改 → 添加自定义规则」中全选示例，粘贴并保存。也可以直接在「添加预设规则」中启用 **FnHints**。两种方式选一种，避免重复。按 **触发键 + F11** 测试音量。启用提示窗时，长按触发键半秒即可查看快捷键。
 
 **从 RightCtrlHints 升级**时，退出旧版，安装并启动 FnHints，避免两个应用同时运行。已启用的旧规则仍可使用。首次打开设置会读取原来的 `RightCtrlHints.generated.json`，保存时会另写 `FnHints.generated.json`，保留旧文件。若曾开启登录自启，请检查「登录项」中是否仍指向旧版。
 
@@ -90,11 +90,13 @@ make app
 
 将 `build/FnHints.app` 拖到「应用程序」，然后按上面的步骤设置。提示窗依赖 [Karabiner 16 新增的 send_user_command](https://karabiner-elements.pqrs.org/docs/releasenotes/#karabiner-elements-1600)。使用 Xcode 26 或更高版本构建并在 macOS 26 或更高版本运行时显示原生 Liquid Glass，较早版本使用毛玻璃。
 
-正式安装包由 [GitHub Actions](https://github.com/carter-ya/FnHints/actions/workflows/check.yml) 的托管 macOS 环境编译。手动运行工作流或推送 `release/` 分支可生成 `FnHints-universal` 测试包。推送与 `Info.plist` 版本一致的标签（例如 `v1.6`）后，CI 会校验两种架构、签名和 DMG，并在独立任务中复核 SHA-256，随后将同一份 DMG 和校验文件发布到 GitHub Releases。
+正式安装包由 [GitHub Actions](https://github.com/carter-ya/FnHints/actions/workflows/check.yml) 的托管 macOS 环境编译。手动运行工作流或推送 `release/` 分支可生成 `FnHints-universal` 测试包。推送与 `Info.plist` 版本一致的标签（例如 `v1.6.1`）后，CI 会校验两种架构、签名和 DMG，并在独立任务中复核 SHA-256，随后将同一份 DMG 和校验文件发布到 GitHub Releases。
 
 ## 开机自启
 
-使用提示窗时，可以在「快捷键与键盘设置」中勾选「登录时启动 FnHints」，取消勾选即可关闭。若系统要求批准，打开「系统设置 → 通用 → 登录项与扩展」确认。也可以[手动添加登录项](https://support.apple.com/zh-cn/guide/mac-help/mh15189/mac)。仅快捷键模式无需自启。
+在「快捷键与键盘设置」中勾选「登录时启动 FnHints」，取消勾选即可关闭。如果 macOS 要求批准，请在系统设置中确认。仅快捷键模式无需自启。
+
+如果应用无法读取或更改登录项，点击「在系统设置中管理登录自启…」。在[登录项与扩展](https://support.apple.com/zh-cn/guide/mac-help/mh15189/mac)的「登录时打开」列表中，点「+」添加已安装的 FnHints.app，或选中后点「−」移除。以系统列表为准。
 
 ## 提示窗规则文件
 

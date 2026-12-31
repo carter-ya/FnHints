@@ -154,6 +154,11 @@ enum Karabiner {
       withJSONObject: object, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes])
   }
 
+  // Karabiner's custom rule editor accepts one rule, not an asset pack.
+  static func singleRule(standalone: Bool, swaps: [Device], trigger: Trigger) throws -> Data {
+    try json(rule(standalone: standalone, swaps: swaps, trigger: trigger))
+  }
+
   static func asset(standalone: Bool, swaps: [Device], trigger: Trigger = .rightCtrl) throws -> Data
   {
     try json([
@@ -191,6 +196,6 @@ enum Karabiner {
     if format == "--asset" {
       return try asset(standalone: standalone, swaps: swaps, trigger: trigger)
     }
-    return try json(rule(standalone: standalone, swaps: swaps, trigger: trigger))
+    return try singleRule(standalone: standalone, swaps: swaps, trigger: trigger)
   }
 }

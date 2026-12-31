@@ -8,6 +8,29 @@ func tr(_ chinese: String, _ english: String) -> String {
   SwapPicker.chinese ? chinese : english
 }
 
+extension Preset {
+  // Repeat the copy even if the same preset is already on disk.
+  @MainActor func saveAndCopy(to url: URL, clipboard: NSPasteboard) throws -> Bool {
+    let data = try Karabiner.singleRule(standalone: standalone, swaps: swaps, trigger: trigger)
+    try save(to: url)
+    clipboard.clearContents()
+    return clipboard.setString(String(decoding: data, as: UTF8.self), forType: .string)
+  }
+}
+
+enum LoginControl {
+  case toggle, approve, settings
+
+  static func mode(_ status: SMAppService.Status, failed: Bool) -> Self {
+    if status == .requiresApproval { return .approve }
+    if failed { return .settings }
+    switch status {
+    case .notRegistered, .enabled: return .toggle
+    default: return .settings
+    }
+  }
+}
+
 enum Dependency: Equatable {
   case missing, outdated, ready
 
@@ -69,6 +92,7 @@ private struct SetupView: View {
   @State private var prepared = false
   @State private var problem: String?
   @State private var login = SMAppService.mainApp.status
+  @State private var loginFailure: String?
 
   private var keyboards: [Keyboard] {
     preset.choices(connected: connected, offline: tr("未连接", "Disconnected"))
@@ -171,11 +195,25 @@ private struct SetupView: View {
         tr("长按 0.5 秒显示快捷键提示窗", "Show shortcuts after holding for 0.5 seconds"),
         isOn: Binding(get: { !preset.standalone }, set: { preset.standalone = !$0 }))
       if !preset.standalone {
-        if login == .requiresApproval {
+        switch LoginControl.mode(login, failed: loginFailure != nil) {
+        case .approve:
           SwiftUI.Button(tr("在登录项设置中允许自启", "Approve in Login Items")) {
             SMAppService.openSystemSettingsLoginItems()
           }
-        } else {
+        case .settings:
+          VStack(alignment: .leading, spacing: 5) {
+            SwiftUI.Button(tr("在系统设置中管理登录自启…", "Manage Login Items in System Settings…")) {
+              SMAppService.openSystemSettingsLoginItems()
+            }
+            if let loginFailure {
+              Text(loginFailure).foregroundStyle(.orange)
+            }
+            Text(tr(
+              "在「登录时打开」中点「+」选择 FnHints.app，或选中它点「−」取消自启。以系统列表为准。",
+              "Under Open at Login, click + to add FnHints.app or select it and click − to remove it. Check the list for its current status."))
+              .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+          }
+        case .toggle:
           Toggle(
             tr("登录时启动 FnHints", "Start FnHints at login"),
             isOn: Binding(get: { login == .enabled }, set: setLogin))
@@ -185,13 +223,13 @@ private struct SetupView: View {
       VStack(alignment: .leading, spacing: 6) {
         Text(
           prepared
-            ? tr("预设已保存，请在 Karabiner 中启用", "Preset saved. Enable it in Karabiner.")
-            : tr("在 Karabiner 中启用一条规则", "Enable one rule in Karabiner")
+            ? tr("预设已保存，合并规则已复制", "Preset saved and combined rule copied")
+            : tr("保存时会将完整规则复制到剪贴板", "Saving copies one complete rule to the clipboard")
         ).font(.headline)
         Text(
           tr(
-            "在「设备」中打开「修改事件」，再到「复杂修改 → 添加预设规则」中启用 FnHints。更新时先移除旧的 FnHints 或 RightCtrlHints 规则。",
-            "Turn on Modify events in Devices. In Complex Modifications → Add predefined rule, enable FnHints. Remove old FnHints or RightCtrlHints rules first."
+            "在 Karabiner「复杂修改 → 添加自定义规则」中全选示例，粘贴并保存。也可直接启用 FnHints 预设，二选一。更新时请替换旧规则。",
+            "In Karabiner → Complex Modifications → Add your own rule, replace the sample with the copied rule and save. Alternatively enable the FnHints preset. Use only one copy."
           )
         )
         .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
@@ -207,7 +245,7 @@ private struct SetupView: View {
             "恢复右 Ctrl、提示窗和所有型号的 Windows 默认布局",
             "Reset the trigger, panel and layouts for all keyboards"))
         Spacer()
-        SwiftUI.Button(tr("保存预设并打开 Karabiner", "Save Preset and Open Karabiner"), action: save)
+        SwiftUI.Button(tr("保存、复制规则并打开 Karabiner", "Save, Copy Rule and Open Karabiner"), action: save)
           .keyboardShortcut(.defaultAction).disabled(dependency != .ready || loading)
       }
     }
@@ -217,6 +255,7 @@ private struct SetupView: View {
     .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification))
     { _ in
       login = SMAppService.mainApp.status
+      if login == .enabled || login == .requiresApproval { loginFailure = nil }
       if dependency != .ready { refresh() }
     }
     .alert(
@@ -246,12 +285,19 @@ private struct SetupView: View {
   }
 
   private func save() {
+    prepared = false
     do {
-      try preset.save(to: Preset.file)
+      guard try preset.saveAndCopy(to: Preset.file, clipboard: .general) else {
+        problem = tr(
+          "预设已保存，但写入剪贴板失败。请重试，或在 Karabiner 中添加 FnHints 预设。",
+          "The preset was saved, but copying failed. Try again or enable the FnHints preset in Karabiner.")
+        return
+      }
       prepared = true
       if !NSWorkspace.shared.open(Keyboard.karabinerApp) {
         problem = tr(
-          "预设已保存，请手动打开 Karabiner-Elements。", "Preset saved. Open Karabiner-Elements manually.")
+          "预设已保存，规则已复制。请手动打开 Karabiner-Elements。",
+          "Preset saved and rule copied. Open Karabiner-Elements manually.")
       }
     } catch {
       problem =
@@ -263,6 +309,7 @@ private struct SetupView: View {
   }
 
   private func setLogin(_ enable: Bool) {
+    loginFailure = nil
     do {
       if enable {
         try SMAppService.mainApp.register()
@@ -270,12 +317,13 @@ private struct SetupView: View {
         try SMAppService.mainApp.unregister()
       }
     } catch {
-      problem =
-        tr(
-          "请先将应用移到「应用程序」，也可从系统设置添加登录项。",
-          "Move the app to Applications or add it in System Settings.") + "\n"
-        + error.localizedDescription
+      let failure = error as NSError
+      let action = enable
+        ? tr("macOS 未能添加登录项", "macOS could not add the login item")
+        : tr("macOS 未能移除登录项", "macOS could not remove the login item")
+      loginFailure = "\(action) (\(failure.domain) \(failure.code))"
     }
     login = SMAppService.mainApp.status
+    if login == (enable ? .enabled : .notRegistered) { loginFailure = nil }
   }
 }
