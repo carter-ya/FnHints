@@ -72,16 +72,12 @@ test-ui: build/tests
 UNIVERSAL := build/universal/RightCtrlHints.app
 DMG := build/RightCtrlHints.dmg
 
-build/dmg-tools/bin/dmgbuild:
+build/dmg-tools/.ready: Makefile
 	python3 -m venv build/dmg-tools
-	build/dmg-tools/bin/python -m pip install dmgbuild==1.6.7
+	build/dmg-tools/bin/python -m pip install --only-binary=:all: dmgbuild==1.6.7 resvg-py==0.6.0
+	touch "$@"
 
-build/dmg-background.png: Packaging/background.svg
-	mkdir -p build
-	rsvg-convert "$<" -o "$@"
-	rsvg-convert -z 2 "$<" -o build/dmg-background@2x.png
-
-dmg: build/dmg-tools/bin/dmgbuild build/dmg-background.png
+dmg: build/dmg-tools/.ready
 	$(MAKE) app ARCH=arm64 APP=build/arm64/RightCtrlHints.app
 	$(MAKE) app ARCH=x86_64 APP=build/x86_64/RightCtrlHints.app
 	ditto build/arm64/RightCtrlHints.app "$(UNIVERSAL)"
