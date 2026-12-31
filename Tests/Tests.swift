@@ -113,6 +113,15 @@ final class DesktopTests {
     let panel = app.hud
     check(!panel.isOpaque && panel.backgroundColor.alphaComponent == 0, "clear panel backing")
     let bounds = NSRect(origin: .zero, size: panel.frame.size)
+    func labels(in view: NSView) -> [NSTextField] {
+      if let field = view as? NSTextField { return [field] }
+      return view.subviews.flatMap(labels)
+    }
+    let fields = labels(in: panel.contentView!)
+    let expected = hints.enumerated().flatMap { ["F" + String($0.offset + 1), $0.element.1] }
+    check(fields.map(\.stringValue).sorted() == expected.sorted(), "only F-keys and action labels")
+    let textBounds = fields.reduce(NSRect.null) { $0.union($1.frame) }
+    check(abs(textBounds.midY - bounds.midY) <= 1, "center the grid without a heading")
     let fallback: NSVisualEffectView
     #if compiler(>=6.2)
       if #available(macOS 26.0, *) {

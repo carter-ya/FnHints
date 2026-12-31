@@ -45,8 +45,8 @@ Download **`FnHints.dmg`** and **`FnHints.dmg.sha256`** from the same [GitHub re
 **One rule handles your trigger + F1–F12 and the layout for each keyboard model.** No compiler, manual device IDs or JSON editing required.
 
 1. Install [Karabiner-Elements](https://karabiner-elements.pqrs.org/) 16 or later, complete the permission prompts and turn on **Devices → Modify events** for your external keyboards.
-2. Open the DMG, drag **FnHints** to **Applications**, then launch the installed copy. Quit any older copy first. If macOS cannot verify the developer, see [First launch](#first-launch). **Shortcuts & Keyboards** opens on first launch. Reopen it from the Fn icon in the menu bar.
-3. Click a key in the **Windows keyboard** row and pick a layout for each keyboard model. Uncheck **Show shortcuts after holding for 0.5 seconds** for shortcuts only. Click **Save, Copy Rule and Open Karabiner**. Each click copies one combined rule, even when the preset has not changed.
+2. Open the DMG, drag **FnHints** to **Applications**, then launch the installed copy. Quit any older copy first. If macOS cannot verify the developer, see [First launch](#first-launch). **FnHints Settings** opens on first launch. To reopen it, choose **Shortcuts & Keyboards…** from the Fn menu.
+3. Choose a trigger from the menu or click a key in **Keyboard View**. Pick a layout for each keyboard model. Click **Preview** to see the panel. For shortcuts only, uncheck **Show after a 0.5-second hold**. Click **Save & Copy Rule** to open Karabiner. Each click copies one combined rule, even when the preset has not changed.
 4. In **Complex Modifications → Add your own rule**, replace the sample with the copied rule and save. Alternatively, enable **FnHints** under **Add predefined rule**. Use only one of these methods. Test **trigger + F11** to lower the volume. With the panel enabled, hold the trigger for half a second to see the shortcuts.
 
 **Upgrading from RightCtrlHints** — Quit the old app before starting FnHints. Existing active rules keep working. If there is no FnHints preset, the app reads your original `RightCtrlHints.generated.json`. Saving creates `FnHints.generated.json` and leaves the old file intact. Check Login Items if the old app started at login.
@@ -86,13 +86,13 @@ make app
 
 Drag `build/FnHints.app` into Applications and follow the setup steps above. The panel requires [send_user_command in Karabiner 16](https://karabiner-elements.pqrs.org/docs/releasenotes/#karabiner-elements-1600). Native Liquid Glass requires Xcode 26 or later and macOS 26 or later. Older versions use frosted glass.
 
-[GitHub Actions](https://github.com/carter-ya/FnHints/actions/workflows/check.yml) builds the universal installer on a GitHub-hosted macOS runner. Manual runs and pushes to `release/` branches produce a `FnHints-universal` test artifact. Push a version tag matching `Info.plist` (for example, `v1.6.1`) to publish. CI verifies both architectures, signatures and disk image, then a separate job rechecks SHA-256 and publishes those exact files to GitHub Releases.
+[GitHub Actions](https://github.com/carter-ya/FnHints/actions/workflows/check.yml) builds the universal installer on a GitHub-hosted macOS runner. Manual runs and pushes to `release/` branches produce a `FnHints-universal` test artifact. Push a version tag matching `Info.plist` (for example, `v1.7`) to publish. CI verifies both architectures, signatures and disk image, then a separate job rechecks SHA-256 and publishes those exact files to GitHub Releases.
 
 ## Start at login
 
-In **Shortcuts & Keyboards**, check **Start FnHints at login** for the panel. Uncheck it to turn it off. If macOS requests approval, open **System Settings → General → Login Items & Extensions**. Shortcuts-only mode needs no login item.
+In **FnHints Settings**, check **Start FnHints** in the **At login** row. Uncheck it to turn it off. If macOS requests approval, open **System Settings → General → Login Items & Extensions**. Shortcuts-only mode needs no login item.
 
-If FnHints cannot read or change the login item, click **Manage Login Items in System Settings…**. In the [Open at Login list](https://support.apple.com/guide/mac-help/mh15189/mac), click **+** to add your installed FnHints.app or select it and click **−** to remove it. Use this list to verify the current setting.
+If FnHints cannot read or change the login item, click **Manage in System Settings…**. In the [Open at Login list](https://support.apple.com/guide/mac-help/mh15189/mac), click **+** to add your installed FnHints.app or select it and click **−** to remove it. Use this list to verify the current setting.
 
 ## Panel rule files
 
@@ -111,7 +111,7 @@ sed "s/__UID__/$(id -u)/g" rules/FnHints.template.json | pbcopy
 
 ## Trigger and layout
 
-- **Trigger.** Choose left or right Ctrl, Win or Alt, or choose Menu or Fn. The blue key applies to all external keyboards. Space is for reference only. Tap Menu alone for less than half a second to retain its usual action. For Fn, use Karabiner-EventViewer to check that the keyboard sends a separate Fn event and standard F1–F12 events while Fn is held. Some keyboards handle Fn internally.
+- **Trigger.** Choose left or right Ctrl, Win or Alt, or choose Menu or Fn. The highlighted key in Keyboard View applies to all external keyboards. Space is for reference only. Tap Menu alone for less than half a second to retain its usual action. For Fn, use Karabiner-EventViewer to check that the keyboard sends a separate Fn event and standard F1–F12 events while Fn is held. Some keyboards handle Fn internally.
 - **Layout.** Pick each model from the Keyboard menu. With Windows default, Win sends ⌘ and Alt sends ⌥. Mac layout swaps them so Alt next to Space sends ⌘. The symbols on the keycaps update. If you chose Right Alt, the physical Right Alt + F11 lowers volume in either layout.
 - **Devices.** Layouts apply to [vendor and product ID pairs](https://karabiner-elements.pqrs.org/docs/json/complex-modifications-manipulator-definition/conditions/device/#multiple-identifiers). Offline models using Mac layout stay listed until you switch them back. With no model available, you can preview layouts. Restore Defaults resets all layouts, the trigger and the panel preference when you save and re-enable the preset.
 - **Separate swaps.** Use **Copy Separate Swap Rule** or `make swap` for swaps alone. For Win or Alt triggers, use the combined preset and remove any separate swap rules.
@@ -137,7 +137,7 @@ Use the combined rule to replace the original shortcut rule.
 
 ## Development and privacy
 
-[Shortcuts.swift](Sources/Shortcuts.swift) defines the shared actions and panel icons. [PanelText.swift](Sources/PanelText.swift) contains localized titles and F1–F12 labels. In panel mode, Karabiner sends the panel a key number, a pressed/released flag and, on a non-default trigger press, its key code through a [local Unix datagram socket](https://karabiner-elements.pqrs.org/docs/json/complex-modifications-manipulator-definition/to/send-user-command/). The app accepts key numbers 0–12. It does not capture typed text, request Input Monitoring access, send analytics or contact a network service. Karabiner manages its own permissions.
+[Shortcuts.swift](Sources/Shortcuts.swift) defines the shared actions and panel icons. [PanelText.swift](Sources/PanelText.swift) contains localized window titles for accessibility and the F1–F12 labels. The panel shows only the keys, icons and actions. In panel mode, Karabiner sends the panel a key number, a pressed/released flag and, on a non-default trigger press, its key code through a [local Unix datagram socket](https://karabiner-elements.pqrs.org/docs/json/complex-modifications-manipulator-definition/to/send-user-command/). The app accepts key numbers 0–12. It does not capture typed text, request Input Monitoring access, send analytics or contact a network service. Karabiner manages its own permissions.
 
 [State.swift](Sources/State.swift) handles the 500 ms delay and 110 ms tap highlight. The app schedules a one-shot timer only when a display change is due. It watches socket changes and keyboard removal through system notifications.
 

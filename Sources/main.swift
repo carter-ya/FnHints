@@ -49,7 +49,9 @@ final class Agent: NSObject, NSApplicationDelegate {
     @objc private func configureSwap() { picker.show() }
 
     @MainActor @objc private func configure() {
-      if setup?.window?.isVisible != true { setup = SetupWindow() }
+      if setup?.window?.isVisible != true {
+        setup = SetupWindow { [weak self] trigger in self?.showPreview(trigger) }
+      }
       setup?.present()
     }
   #endif
@@ -119,7 +121,10 @@ final class Agent: NSObject, NSApplicationDelegate {
   }
   @objc func preview() {
     let preset = try? Preset.load(from: Preset.file)
-    state.preview(at: now, trigger: preset?.trigger ?? .rightCtrl)
+    showPreview(preset?.trigger ?? .rightCtrl)
+  }
+  private func showPreview(_ trigger: Trigger) {
+    state.preview(at: now, trigger: trigger)
     render()
   }
   func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool

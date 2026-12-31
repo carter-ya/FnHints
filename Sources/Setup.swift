@@ -50,15 +50,15 @@ final class SetupWindow: NSWindowController, NSWindowDelegate {
   static let title = tr("快捷键与键盘设置", "Shortcuts & Keyboards")
   static let shownKey = "hasShownSetup"
 
-  init() {
+  init(preview: @escaping (Trigger) -> Void) {
     let window = NSWindow(
       contentRect: .zero, styleMask: [.titled, .closable],
       backing: .buffered, defer: false)
-    window.contentViewController = NSHostingController(
-      rootView: SetupView { [weak window] in
-        window?.close()
-      })
-    window.title = Self.title
+    let controller = NSHostingController(
+      rootView: SetupView(preview: preview) { [weak window] in window?.close() })
+    window.contentViewController = controller
+    window.setContentSize(controller.view.fittingSize)
+    window.title = tr("FnHints 设置", "FnHints Settings")
     window.isReleasedWhenClosed = false
     window.center()
     super.init(window: window)
@@ -81,7 +81,10 @@ final class SetupWindow: NSWindowController, NSWindowDelegate {
 }
 
 private struct SetupView: View {
+  let preview: (Trigger) -> Void
   let close: () -> Void
+  @State private var showingKeyboard = false
+  @State private var showingInstructions = false
   @State private var dependency = Dependency.check()
   @State private var preset = (try? Preset.load(from: Preset.file)) ?? Preset()
   @State private var selected: Karabiner.Device?
@@ -112,131 +115,177 @@ private struct SetupView: View {
       })
   }
 
-  private var keyboardSettings: some View {
-    VStack(alignment: .leading, spacing: 12) {
-      HStack(spacing: 10) {
+  private func settingRow<Content: View>(_ title: String, @ViewBuilder content: () -> Content)
+    -> some View
+  {
+    HStack(alignment: .firstTextBaseline, spacing: 12) {
+      Text(title).frame(width: 84, alignment: .trailing)
+      content().frame(maxWidth: .infinity, alignment: .leading)
+    }
+  }
+
+  @ViewBuilder private var keyboardSettings: some View {
+    settingRow(tr("外接键盘", "Keyboard")) {
+      HStack {
         if let device {
           Picker(
             tr("外接键盘", "Keyboard"),
-            selection: Binding(
-              get: { device }, set: { selected = $0 }
-            )
+            selection: Binding(get: { device }, set: { selected = $0 })
           ) {
             ForEach(keyboards, id: \.device) { keyboard in
-              let duplicate = keyboards.filter { $0.displayName == keyboard.displayName }.count > 1
-              let showID =
-                duplicate || keyboard.name.isEmpty
-                || !connected.contains { $0.device == keyboard.device }
-              let name = showID ? keyboard.label : keyboard.displayName
-              Text(name.replacingOccurrences(of: "Bluetooth Low Energy", with: "BLE")).tag(
-                keyboard.device)
+              Text(deviceLabel(keyboard)).tag(keyboard.device)
             }
-          }.lineLimit(1).help(keyboards.first { $0.device == device }?.label ?? "")
+          }
+          .labelsHidden().lineLimit(1).truncationMode(.middle)
+          .help(keyboards.first { $0.device == device }?.label ?? "")
         } else {
-          Text(loading ? tr("正在读取键盘…", "Loading keyboards…") : tr("布局预览", "Layout preview")).font(
-            .headline)
-          Spacer()
+          Text(loading ? tr("正在读取…", "Loading…") : tr("未连接", "Disconnected"))
+            .foregroundStyle(.secondary)
         }
         SwiftUI.Button(action: refresh) {
-          Image(systemName: "arrow.clockwise")
-        }.help(tr("刷新键盘", "Refresh keyboards")).disabled(loading)
+          Label(tr("刷新键盘", "Refresh keyboards"), systemImage: "arrow.clockwise")
+        }
+        .labelStyle(.iconOnly).help(tr("刷新键盘", "Refresh keyboards")).disabled(loading)
+      }
+    }
+    settingRow(tr("键盘布局", "Layout")) {
+      VStack(alignment: .leading, spacing: 5) {
         Picker(tr("键盘布局", "Layout"), selection: layout) {
           Text(tr("Windows 默认", "Windows default")).tag(false)
           Text(tr("Mac 布局", "Mac layout")).tag(true)
-        }.pickerStyle(.segmented).labelsHidden().frame(width: 238)
-      }
-      if failed {
-        Text(tr("无法读取设备，请启动 Karabiner 后刷新。", "Open Karabiner and refresh to list keyboards."))
-          .foregroundStyle(.orange)
-      }
-      Text(
-        device == nil
-          ? tr(
-            "当前仅预览布局。连接外接键盘并刷新后，即可为该型号保存布局。",
-            "Preview only. Connect a keyboard and refresh to save its layout.")
-          : tr(
-            "Mac 布局互换 Win 和 Alt 的功能。布局按型号保存，同型号键盘共用。",
-            "Mac layout swaps Win and Alt. Each keyboard model has its own layout.")
-      )
-      .font(.callout).foregroundStyle(.secondary)
-      Divider()
-      KeyboardLayout(trigger: $preset.trigger, macLayout: layout.wrappedValue)
-    }.padding(16).background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 14))
-  }
-
-  var body: some View {
-    VStack(alignment: .leading, spacing: 14) {
-      HStack(spacing: 14) {
-        Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 48, height: 48)
-        VStack(alignment: .leading, spacing: 4) {
-          Text("FnHints").font(.title.bold())
-          Text(
-            tr(
-              "按住\(preset.trigger.displayName)，使用 F1～F12 控制 Mac。",
-              "Hold \(preset.trigger.displayName) and use F1–F12 to control your Mac.")
-          )
-          .foregroundStyle(.secondary)
+        }.pickerStyle(.segmented).labelsHidden().fixedSize()
+        if failed {
+          Text(tr("无法读取设备，请启动 Karabiner 后刷新。", "Open Karabiner and refresh to list keyboards."))
+            .font(.callout).foregroundStyle(.orange)
+        } else {
+          note(
+            device == nil
+              ? tr("仅供预览，连接键盘并刷新后可保存。", "Preview only. Connect a keyboard and refresh to save.")
+              : tr(
+                "Mac 布局互换 Win 和 Alt 的功能。布局按型号保存。",
+                "Mac layout swaps Win and Alt for this keyboard model."))
         }
       }
-      if dependency != .ready {
+    }
+  }
+
+  private func deviceLabel(_ keyboard: Keyboard) -> String {
+    let duplicate = keyboards.filter { $0.displayName == keyboard.displayName }.count > 1
+    let showID =
+      duplicate || keyboard.name.isEmpty || !connected.contains { $0.device == keyboard.device }
+    let name = showID ? keyboard.label : keyboard.displayName
+    return name.replacingOccurrences(of: "Bluetooth Low Energy", with: "BLE")
+  }
+
+  private func note(_ text: String) -> some View {
+    Text(text).font(.callout).foregroundStyle(.secondary)
+      .fixedSize(horizontal: false, vertical: true)
+  }
+
+  private var shortcuts: some View {
+    settingRow(tr("触发键", "Trigger key")) {
+      VStack(alignment: .leading, spacing: 6) {
         HStack {
+          Picker(tr("触发键", "Trigger key"), selection: $preset.trigger) {
+            ForEach(Trigger.allCases, id: \.self) { key in
+              Text(key.displayName).tag(key)
+            }
+          }.labelsHidden()
+          SwiftUI.Button {
+            showingKeyboard = true
+          } label: {
+            Label(tr("键盘视图", "Keyboard View"), systemImage: "keyboard")
+          }
+          .popover(isPresented: $showingKeyboard) {
+            KeyboardLayout(trigger: $preset.trigger, macLayout: layout.wrappedValue)
+              .padding(18).frame(width: 600)
+          }
+        }
+        note(preset.trigger.instruction)
+      }
+    }
+  }
+
+  @ViewBuilder private var panelSettings: some View {
+    settingRow(tr("提示窗", "Panel")) {
+      HStack {
+        Toggle(
+          tr("长按触发键 0.5 秒后显示", "Show after a 0.5-second hold"),
+          isOn: Binding(get: { !preset.standalone }, set: { preset.standalone = !$0 }))
+        SwiftUI.Button(tr("预览", "Preview")) { preview(preset.trigger) }
+          .disabled(preset.standalone)
+      }
+    }
+    if !preset.standalone {
+      settingRow(tr("登录时", "At login")) {
+        switch LoginControl.mode(login, failed: loginFailure != nil) {
+        case .toggle:
+          Toggle(
+            tr("启动 FnHints", "Start FnHints"),
+            isOn: Binding(get: { login == .enabled }, set: setLogin)
+          ).frame(height: 24)
+        case .approve, .settings:
+          VStack(alignment: .leading, spacing: 5) {
+            SwiftUI.Button(
+              login == .requiresApproval
+                ? tr("在登录项中允许启动…", "Approve in Login Items…")
+                : tr("在系统设置中管理…", "Manage in System Settings…")
+            ) {
+              SMAppService.openSystemSettingsLoginItems()
+            }
+            .help(
+              tr("在「登录时打开」中添加或移除 FnHints.app。", "Add or remove FnHints.app under Open at Login."))
+            if let loginFailure { Text(loginFailure).font(.callout).foregroundStyle(.orange) }
+          }
+        }
+      }
+    }
+  }
+
+  private var instructions: some View {
+    VStack(alignment: .leading, spacing: 10) {
+      Text(tr("在 Karabiner 中启用规则", "Enable the rule in Karabiner")).font(.headline)
+      Text(
+        tr(
+          "打开「复杂修改 → 添加自定义规则」，全选示例，粘贴并保存。",
+          "Open Complex Modifications → Add your own rule. Replace the sample with the copied rule and save."
+        ))
+      Text(
+        tr(
+          "也可以在「添加预设规则」中启用 FnHints。两种方式选一种，更新时请移除旧规则。",
+          "Alternatively, enable FnHints under Add predefined rule. Use one method and remove old copies when updating."
+        ))
+    }
+    .fixedSize(horizontal: false, vertical: true).frame(width: 300).padding()
+  }
+
+  private var ruleActions: some View {
+    VStack(spacing: 16) {
+      HStack {
+        if dependency != .ready {
           Label(
             tr("需要 Karabiner-Elements 16 或更高版本", "Karabiner-Elements 16 or later required"),
-            systemImage: "exclamationmark.triangle"
+            systemImage: "exclamationmark.triangle.fill"
           ).foregroundStyle(.orange)
           Spacer()
           Link(
             dependency == .missing ? tr("下载", "Download") : tr("更新", "Update"),
             destination: URL(string: "https://karabiner-elements.pqrs.org/")!)
+        } else {
+          if prepared { Image(systemName: "checkmark.circle.fill").foregroundStyle(.green) }
+          note(
+            prepared
+              ? tr("规则已复制。请在 Karabiner 中粘贴并保存。", "Rule copied. Paste and save it in Karabiner.")
+              : tr(
+                "保存后会打开 Karabiner，请在「复杂修改」中粘贴规则。",
+                "Paste the rule in Complex Modifications when Karabiner opens."))
+          Spacer()
+          SwiftUI.Button(tr("如何启用？", "How to enable")) { showingInstructions = true }
+            .buttonStyle(.link).font(.callout)
+            .popover(isPresented: $showingInstructions) { instructions }
         }
-      }
-      keyboardSettings
-      Toggle(
-        tr("长按 0.5 秒显示快捷键提示窗", "Show shortcuts after holding for 0.5 seconds"),
-        isOn: Binding(get: { !preset.standalone }, set: { preset.standalone = !$0 }))
-      if !preset.standalone {
-        switch LoginControl.mode(login, failed: loginFailure != nil) {
-        case .approve:
-          SwiftUI.Button(tr("在登录项设置中允许自启", "Approve in Login Items")) {
-            SMAppService.openSystemSettingsLoginItems()
-          }
-        case .settings:
-          VStack(alignment: .leading, spacing: 5) {
-            SwiftUI.Button(tr("在系统设置中管理登录自启…", "Manage Login Items in System Settings…")) {
-              SMAppService.openSystemSettingsLoginItems()
-            }
-            if let loginFailure {
-              Text(loginFailure).foregroundStyle(.orange)
-            }
-            Text(tr(
-              "在「登录时打开」中点「+」选择 FnHints.app，或选中它点「−」取消自启。以系统列表为准。",
-              "Under Open at Login, click + to add FnHints.app or select it and click − to remove it. Check the list for its current status."))
-              .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-          }
-        case .toggle:
-          Toggle(
-            tr("登录时启动 FnHints", "Start FnHints at login"),
-            isOn: Binding(get: { login == .enabled }, set: setLogin))
-        }
-      }
-      Divider()
-      VStack(alignment: .leading, spacing: 6) {
-        Text(
-          prepared
-            ? tr("预设已保存，合并规则已复制", "Preset saved and combined rule copied")
-            : tr("保存时会将完整规则复制到剪贴板", "Saving copies one complete rule to the clipboard")
-        ).font(.headline)
-        Text(
-          tr(
-            "在 Karabiner「复杂修改 → 添加自定义规则」中全选示例，粘贴并保存。也可直接启用 FnHints 预设，二选一。更新时请替换旧规则。",
-            "In Karabiner → Complex Modifications → Add your own rule, replace the sample with the copied rule and save. Alternatively enable the FnHints preset. Use only one copy."
-          )
-        )
-        .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
       }
       HStack {
-        SwiftUI.Button(tr("关闭", "Close"), action: close).keyboardShortcut(
-          .cancelAction)
         SwiftUI.Button(tr("恢复默认", "Restore Defaults")) {
           preset = Preset()
           previewMac = false
@@ -245,11 +294,26 @@ private struct SetupView: View {
             "恢复右 Ctrl、提示窗和所有型号的 Windows 默认布局",
             "Reset the trigger, panel and layouts for all keyboards"))
         Spacer()
-        SwiftUI.Button(tr("保存、复制规则并打开 Karabiner", "Save, Copy Rule and Open Karabiner"), action: save)
-          .keyboardShortcut(.defaultAction).disabled(dependency != .ready || loading)
+        SwiftUI.Button(tr("关闭", "Close"), action: close).keyboardShortcut(.cancelAction)
+        SwiftUI.Button(tr("保存并复制规则", "Save & Copy Rule"), action: save)
+          .keyboardShortcut(.defaultAction)
+          .disabled(dependency != .ready || loading)
       }
     }
-    .padding(22).frame(width: 704)
+  }
+
+  var body: some View {
+    VStack(spacing: 18) {
+      VStack(spacing: 10) {
+        keyboardSettings
+        Divider().padding(.vertical, 3)
+        shortcuts
+        panelSettings
+      }
+      Divider()
+      ruleActions
+    }
+    .padding(22).frame(width: 508)
     .onAppear(perform: refresh)
     .onChange(of: preset) { _, _ in prepared = false }
     .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification))
@@ -290,7 +354,8 @@ private struct SetupView: View {
       guard try preset.saveAndCopy(to: Preset.file, clipboard: .general) else {
         problem = tr(
           "预设已保存，但写入剪贴板失败。请重试，或在 Karabiner 中添加 FnHints 预设。",
-          "The preset was saved, but copying failed. Try again or enable the FnHints preset in Karabiner.")
+          "The preset was saved, but copying failed. Try again or enable the FnHints preset in Karabiner."
+        )
         return
       }
       prepared = true
@@ -318,7 +383,8 @@ private struct SetupView: View {
       }
     } catch {
       let failure = error as NSError
-      let action = enable
+      let action =
+        enable
         ? tr("macOS 未能添加登录项", "macOS could not add the login item")
         : tr("macOS 未能移除登录项", "macOS could not remove the login item")
       loginFailure = "\(action) (\(failure.domain) \(failure.code))"

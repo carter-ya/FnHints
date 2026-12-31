@@ -14,55 +14,9 @@ extension Trigger {
     case .menu: return tr("菜单键", "Menu key")
     }
   }
-}
 
-struct KeyboardLayout: View {
-  @Binding var trigger: Trigger
-  let macLayout: Bool
-  @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-  var body: some View {
-    VStack(alignment: .leading, spacing: 8) {
-      Text(tr("Mac 键盘参考", "Mac reference")).font(.subheadline).foregroundStyle(.secondary)
-      HStack(spacing: 6) {
-        reference("⌃ Ctrl")
-        reference("⌥ Opt")
-        reference("⌘ Cmd")
-        reference("Space", wide: true)
-        reference("⌘ Cmd")
-        reference("⌥ Opt")
-        reference("←")
-        reference("↑ ↓")
-        reference("→")
-      }.accessibilityHidden(true)
-      HStack {
-        Text(tr("Windows 键盘", "Windows keyboard")).font(.headline)
-        Spacer()
-        Text(tr("触发键  ·  ", "Trigger  ·  ") + trigger.displayName)
-          .font(.headline).foregroundStyle(.blue)
-      }.padding(.top, 4)
-      HStack(spacing: 6) {
-        cap(.leftCtrl)
-        cap(.leftWin)
-        cap(.leftAlt)
-        Text("Space").foregroundStyle(.secondary)
-          .frame(maxWidth: .infinity).frame(height: 54)
-          .background(.quaternary, in: RoundedRectangle(cornerRadius: 8))
-          .accessibilityHidden(true)
-        cap(.rightAlt)
-        cap(.rightWin)
-        cap(.fn)
-        cap(.menu)
-        cap(.rightCtrl)
-      }
-      Text(instruction).font(.callout).foregroundStyle(.secondary)
-        .fixedSize(horizontal: false, vertical: true)
-    }
-    .environment(\.layoutDirection, .leftToRight)
-  }
-
-  private var instruction: String {
-    switch trigger {
+  var instruction: String {
+    switch self {
     case .fn:
       return tr(
         "Fn 需要键盘单独上报。若 EventViewer 检测不到 Fn 或标准 F 键，请改选其他键。",
@@ -74,18 +28,58 @@ struct KeyboardLayout: View {
         "Tap Menu for its normal action. Hold it with F1–F12 on any external keyboard.")
     default:
       return tr(
-        "点击上方键帽，为所有外接键盘选择触发键。键帽下方的符号表示对应的 Mac 功能。",
-        "Click a key to set the trigger for all external keyboards. Symbols show the mapped Mac functions."
+        "在任一外接键盘上按住\(displayName)，再按 F1～F12。",
+        "Hold \(displayName) and press F1–F12 on any external keyboard."
       )
     }
   }
+}
 
-  private func reference(_ label: String, wide: Bool = false) -> some View {
-    Text(label).font(.system(size: 12, weight: .medium))
-      .foregroundStyle(.secondary)
-      .frame(width: wide ? nil : 54, height: 32)
-      .frame(maxWidth: wide ? .infinity : nil)
-      .background(.quaternary.opacity(0.7), in: RoundedRectangle(cornerRadius: 7))
+struct KeyboardLayout: View {
+  @Binding var trigger: Trigger
+  let macLayout: Bool
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+  var body: some View {
+    let keys = ["⌃ Ctrl", "⌥ Opt", "⌘ Cmd", tr("空格", "Space"), "⌘ Cmd", "⌥ Opt", "←", "↑ ↓", "→"]
+    VStack(alignment: .leading, spacing: 10) {
+      Text(tr("Mac 键盘参考", "Mac keyboard reference")).font(.subheadline).foregroundStyle(.secondary)
+      HStack(spacing: 6) {
+        ForEach(keys.indices, id: \.self) { index in
+          Text(keys[index]).font(.callout).foregroundStyle(.secondary)
+            .frame(width: index == 3 ? nil : 48, height: 32)
+            .frame(maxWidth: index == 3 ? .infinity : nil)
+            .background(.quaternary, in: RoundedRectangle(cornerRadius: 6))
+        }
+      }.accessibilityHidden(true)
+      HStack {
+        Text(tr("Windows 键盘", "Windows keyboard")).font(.headline)
+        Spacer()
+        Text(trigger.displayName + " + F1–F12").foregroundStyle(.secondary)
+      }.padding(.top, 4)
+      HStack(spacing: 6) {
+        cap(.leftCtrl)
+        cap(.leftWin)
+        cap(.leftAlt)
+        Text(tr("空格", "Space")).font(.callout).foregroundStyle(.secondary)
+          .frame(maxWidth: .infinity).frame(height: 50)
+          .background(.quaternary.opacity(0.6), in: RoundedRectangle(cornerRadius: 7))
+          .accessibilityHidden(true)
+        cap(.rightAlt)
+        cap(.rightWin)
+        cap(.fn)
+        cap(.menu)
+        cap(.rightCtrl)
+      }
+      Text(
+        tr(
+          "点选键帽以更改触发键。下方符号表示对应的 Mac 功能。",
+          "Click a key to set the trigger. Symbols show the mapped Mac functions.")
+      ).font(.callout).foregroundStyle(.secondary)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+    .padding(.vertical, 4)
+    .environment(\.layoutDirection, .leftToRight)
   }
 
   private func cap(_ key: Trigger) -> some View {
@@ -96,12 +90,12 @@ struct KeyboardLayout: View {
       trigger = key
     } label: {
       VStack(spacing: 3) {
-        Text(key.cap).font(.system(size: 14, weight: .semibold))
-        Text(mapped.symbol).font(.system(size: 14, weight: .medium))
+        Text(key.cap).font(.system(size: 13, weight: .semibold))
+        Text(mapped.symbol).font(.system(size: 13, weight: .medium))
           .opacity(selected ? 0.95 : 0.72)
           .contentTransition(.opacity)
           .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: mapped)
-      }.frame(width: 54, height: 54)
+      }.frame(width: 48, height: 50)
     }
     .buttonStyle(KeycapStyle(selected: selected))
     .help(help).accessibilityLabel(help)
@@ -118,9 +112,9 @@ private struct KeycapStyle: ButtonStyle {
     return configuration.label
       .foregroundStyle(selected ? Color.white : .primary)
       .background(
-        selected ? Color(nsColor: .systemBlue) : Color(nsColor: .controlBackgroundColor), in: shape
+        selected ? Color.accentColor : Color(nsColor: .controlBackgroundColor), in: shape
       )
-      .overlay(shape.stroke(hovered ? Color.blue : .primary.opacity(0.12), lineWidth: 1))
+      .overlay(shape.stroke(hovered ? Color.accentColor : .primary.opacity(0.12), lineWidth: 1))
       .shadow(color: .black.opacity(0.12), radius: 1, y: 1)
       .contentShape(shape)
       .scaleEffect(configuration.isPressed ? 0.96 : 1)

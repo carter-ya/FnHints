@@ -106,11 +106,9 @@ final class HUD: NSPanel {
     return content
   }
 
-  private let heading = NSTextField(labelWithString: "")
-
   func present(trigger: Trigger) {
+    // Keep the localized window title for accessibility, outside the visible grid.
     title = panelText.heading(trigger)
-    heading.stringValue = title
     let point = NSEvent.mouseLocation
     guard let screen = NSScreen.screens.first(where: { $0.frame.contains(point) }) ?? NSScreen.main
     else { return }
@@ -120,17 +118,14 @@ final class HUD: NSPanel {
     let rows = 12 / cols
     let w = layout.tileWidth
     let width = w * CGFloat(cols) + 24
-    let height = CGFloat(96 * rows + 40)
+    let inset: CGFloat = 9
+    let rowHeight: CGFloat = 96
+    let height = rowHeight * CGFloat(rows) + 2 * inset
     let rect = NSRect(
       x: round(frame.midX - width / 2), y: frame.minY + 32, width: width, height: height)
     if self.frame.size != rect.size || contentView == nil {
       setFrame(rect, display: false)
       let content = installBackground(size: rect.size)
-      heading.frame = NSRect(x: 12, y: height - 28, width: width - 24, height: 19)
-      heading.alignment = .center
-      heading.font = .systemFont(ofSize: 13, weight: .semibold)
-      heading.textColor = .white
-      content.addSubview(heading)
       tiles.removeAll()
       lit.removeAll()
       func label(_ s: String, _ x: CGFloat, _ y: CGFloat, _ font: NSFont, _ opacity: CGFloat) {
@@ -145,7 +140,7 @@ final class HUD: NSPanel {
       }
       for (i, h) in hints.enumerated() {
         let x = 12 + w * CGFloat(i % cols)
-        let y = height - 127 - CGFloat(96 * (i / cols))
+        let y = inset + rowHeight * CGFloat(rows - 1 - i / cols)
         if i % cols != 0 && [2, 4, 6, 9].contains(i) {
           let line = NSView(frame: NSRect(x: x, y: y + 15, width: 1, height: 66))
           line.wantsLayer = true
