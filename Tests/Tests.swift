@@ -99,6 +99,38 @@ final class DesktopTests {
       if h.marked(i) { seen.insert(i) } else if seen.contains(i) { cleared.insert(i) }
     }
   }
+  func checkBackground() {
+    let panel = app.hud
+    check(!panel.isOpaque && panel.backgroundColor.alphaComponent == 0, "clear panel backing")
+    let bounds = NSRect(origin: .zero, size: panel.frame.size)
+    let fallback: NSVisualEffectView
+    #if compiler(>=6.2)
+      if #available(macOS 26.0, *) {
+        guard let glass = panel.contentView as? NSGlassEffectView else {
+          fatalError("missing native glass")
+        }
+        check(glass.cornerRadius == HUD.cornerRadius && glass.contentView?.frame.size == bounds.size,
+          "glass shape and content size")
+        fallback = HUD.legacyBackground(frame: bounds)
+      } else {
+        fallback = panel.contentView as! NSVisualEffectView
+      }
+    #else
+      fallback = panel.contentView as! NSVisualEffectView
+    #endif
+    guard let mask = fallback.maskImage, let data = mask.tiffRepresentation,
+      let bitmap = NSBitmapImageRep(data: data)
+    else { fatalError("missing material mask") }
+    let w = bitmap.pixelsWide
+    let h = bitmap.pixelsHigh
+    for x in [0, w - 1] {
+      for y in [0, h - 1] {
+        check(bitmap.colorAt(x: x, y: y)?.alphaComponent == 0, "opaque material corner")
+      }
+    }
+    check(bitmap.colorAt(x: w / 2, y: h / 2)?.alphaComponent == 1, "missing material center")
+    print("PASS transparent panel, rounded background and material mask")
+  }
   func start() {
     testLogic()
     for (symbol, _) in hints {
@@ -117,6 +149,7 @@ final class DesktopTests {
     }
     after(1.45) {
       check(self.app.hud.isVisible && self.app.deadline == nil, "hold must be steady")
+      self.checkBackground()
       self.testKey(1)
     }
   }

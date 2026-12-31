@@ -52,6 +52,8 @@ This file works across accounts. It contains only the 12 mappings and sends no n
 
 Use macOS 14 or later and Karabiner-Elements 16.0.0 or later. The panel rule uses `send_user_command`, [introduced in 16.0.0](https://karabiner-elements.pqrs.org/docs/releasenotes/#karabiner-elements-1600). To build the app, install Xcode or its Command Line Tools with Swift 5.9 or later. The build targets your Mac's architecture.
 
+For native Liquid Glass, build with Xcode 26 or later (or the corresponding Command Line Tools) and run on macOS 26 or later. Older systems and builds use a rounded frosted background. Both styles share the same shortcuts and highlighting.
+
 #### 1. Build the app and copy the panel rule
 
 Run these commands as your regular macOS user. If you already have the repository, run just the last two commands from its root.

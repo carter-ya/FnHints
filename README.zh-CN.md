@@ -56,6 +56,8 @@
 
 需要 macOS 14 或更高版本，以及 Karabiner-Elements 16.0.0 或更高版本。提示窗规则依赖 [16.0.0 版新增的 `send_user_command`](https://karabiner-elements.pqrs.org/docs/releasenotes/#karabiner-elements-1600)。构建应用还需要带 Swift 5.9 或更高版本的 Xcode 或命令行工具。构建脚本默认使用本机架构。
 
+使用 Xcode 26 或更高版本（或对应的命令行工具）构建，并在 macOS 26 或更高版本上运行，即可使用原生 Liquid Glass 效果。较早的系统或工具链会使用圆角毛玻璃背景。两种外观的快捷键和高亮行为相同。
+
 #### 1. 构建应用并复制提示窗规则
 
 用日常登录的 macOS 账户打开终端，运行以下命令。如果已下载项目，在项目根目录执行最后两行即可。
