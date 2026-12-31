@@ -60,7 +60,7 @@ final class SetupWindow: NSWindowController, NSWindowDelegate {
 private struct SetupView: View {
   let close: () -> Void
   @State private var dependency = Dependency.check()
-  @State private var preset = (try? Preset.read(from: Preset.file)) ?? Preset()
+  @State private var preset = (try? Preset.load(from: Preset.file)) ?? Preset()
   @State private var selected: Karabiner.Device?
   @State private var previewMac = false
   @State private var connected: [Keyboard] = []
@@ -145,7 +145,7 @@ private struct SetupView: View {
       HStack(spacing: 14) {
         Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 48, height: 48)
         VStack(alignment: .leading, spacing: 4) {
-          Text("RightCtrlHints").font(.title.bold())
+          Text("FnHints").font(.title.bold())
           Text(
             tr(
               "按住\(preset.trigger.displayName)，使用 F1～F12 控制 Mac。",
@@ -177,7 +177,7 @@ private struct SetupView: View {
           }
         } else {
           Toggle(
-            tr("登录时启动 RightCtrlHints", "Start RightCtrlHints at login"),
+            tr("登录时启动 FnHints", "Start FnHints at login"),
             isOn: Binding(get: { login == .enabled }, set: setLogin))
         }
       }
@@ -190,8 +190,8 @@ private struct SetupView: View {
         ).font(.headline)
         Text(
           tr(
-            "在「设备」中打开「修改事件」，再到「复杂修改 → 添加预设规则」中启用 RightCtrlHints。更新时先移除旧的 RightCtrlHints 规则，避免重复。",
-            "Turn on Modify events in Devices. In Complex Modifications → Add predefined rule, enable RightCtrlHints. Remove older RightCtrlHints rules first when updating."
+            "在「设备」中打开「修改事件」，再到「复杂修改 → 添加预设规则」中启用 FnHints。更新时先移除旧的 FnHints 或 RightCtrlHints 规则。",
+            "Turn on Modify events in Devices. In Complex Modifications → Add predefined rule, enable FnHints. Remove old FnHints or RightCtrlHints rules first."
           )
         )
         .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)

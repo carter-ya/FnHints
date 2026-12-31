@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="18" viewBox="0 0 20 18">
+  <title>FnHints</title>
+  <!-- Optical-size variant. Transparent letters take on the menu bar background. -->
+  <path d="M2 1H5M8.5 1H11.5M15 1H18" fill="none" stroke="black" stroke-width="2" stroke-linecap="round"/>
+  <path fill-rule="evenodd" d="M4 4H16Q20 4 20 8V14Q20 18 16 18H4Q0 18 0 14V8Q0 4 4 4Z
+    M4 15V7H9.5V8.65H6V10.35H9V12H6V15Z
+    M10.5 15V9H12.3V9.85Q12.95 8.85 14.2 8.85Q16.5 8.85 16.5 11.3V15H14.6V11.7Q14.6 10.5 13.55 10.5Q12.4 10.5 12.4 11.85V15Z"/>
+</svg>

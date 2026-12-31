@@ -1,10 +1,12 @@
-# RightCtrlHints
+# <img src="Resources/AppIcon.svg" width="48" height="48" align="center" alt=""> FnHints
 
-[简体中文](README.zh-CN.md) · [Download DMG](https://github.com/carter-ya/RightCtrlHints/releases/latest/download/RightCtrlHints.dmg) · [Setup](#setup) · [Trigger and layout](#trigger-and-layout) · [Start at login](#start-at-login) · [Standalone rule](rules/RightCtrlHints.standalone.json) · [License](LICENSE)
+[简体中文](README.zh-CN.md) · [Download DMG](https://github.com/carter-ya/FnHints/releases/latest/download/FnHints.dmg) · [Setup](#setup) · [Trigger and layout](#trigger-and-layout) · [Start at login](#start-at-login) · [Standalone rule](rules/FnHints.standalone.json) · [License](LICENSE)
 
-**Use a Windows keyboard on your Mac? Hold Right Ctrl to see your Mac shortcuts.**
+**Hold a key on your Windows keyboard to see what F1–F12 do on your Mac.**
 
-A Windows keyboard may have a row of plain F-keys or an Fn layer with media controls in unfamiliar places. RightCtrlHints gives you a consistent layout across external keyboards. You can still press F1–F12 on their own in your editor, browser or games.
+Start with Right Ctrl or pick another key in the Fn menu. The Fn key itself is optional.
+
+A Windows keyboard may have a row of plain F-keys or an Fn layer with media controls in unfamiliar places. FnHints gives you a consistent layout across external keyboards. You can still press F1–F12 on their own in your editor, browser or games.
 
 ![Example of the on-screen shortcut panel. Right Ctrl and F11 are held, highlighting Volume down in blue.](docs/shortcuts-en.svg)
 
@@ -16,8 +18,8 @@ Already know the shortcut? Press **Right Ctrl + F11** immediately. Only the pane
 
 | Mode | What you need | What you get |
 | --- | --- | --- |
-| [Shortcuts only](rules/RightCtrlHints.standalone.json) | Karabiner-Elements | All 12 shortcuts without the panel. No extra app, build step or account ID. |
-| [Shortcuts with the panel](rules/RightCtrlHints.template.json) | Karabiner-Elements and RightCtrlHints.app | The same shortcuts plus the guide and live highlighting. The shortcuts keep working after you quit the app. |
+| [Shortcuts only](rules/FnHints.standalone.json) | Karabiner-Elements | All 12 shortcuts without the panel. No extra app, build step or account ID. |
+| [Shortcuts with the panel](rules/FnHints.template.json) | Karabiner-Elements and FnHints.app | The same shortcuts plus the guide and live highlighting. The shortcuts keep working after you quit the app. |
 
 Both files use Right Ctrl and affect only external keyboards. To change the trigger, generate a preset in the app. Use the trigger and F-key on the same keyboard.
 
@@ -38,38 +40,40 @@ Hold your trigger (default **Right Ctrl**) and press one key below.
 
 ## Setup
 
-Download **`RightCtrlHints.dmg`** and **`RightCtrlHints.dmg.sha256`** from the same [GitHub release](https://github.com/carter-ya/RightCtrlHints/releases). [Check the download](#check-the-download) before installing. Requires macOS 14 or later on Apple silicon or Intel.
+Download **`FnHints.dmg`** and **`FnHints.dmg.sha256`** from the same [GitHub release](https://github.com/carter-ya/FnHints/releases). [Check the download](#check-the-download) before installing. Requires macOS 14 or later on Apple silicon or Intel.
 
 **One rule handles your trigger + F1–F12 and the layout for each keyboard model.** No compiler, manual device IDs or JSON editing required.
 
 1. Install [Karabiner-Elements](https://karabiner-elements.pqrs.org/) 16 or later, complete the permission prompts and turn on **Devices → Modify events** for your external keyboards.
-2. Open the DMG, drag **RightCtrlHints** to **Applications**, then launch the installed copy. Quit any older copy first. If macOS cannot verify the developer, see [First launch](#first-launch). **Shortcuts & Keyboards** opens on first launch. Reopen it from the keyboard icon in the menu bar.
+2. Open the DMG, drag **FnHints** to **Applications**, then launch the installed copy. Quit any older copy first. If macOS cannot verify the developer, see [First launch](#first-launch). **Shortcuts & Keyboards** opens on first launch. Reopen it from the Fn icon in the menu bar.
 3. Click a key in the **Windows keyboard** row and pick a layout for each keyboard model. Uncheck **Show shortcuts after holding for 0.5 seconds** for shortcuts only. Click **Save Preset and Open Karabiner**.
-4. In **Complex Modifications → Add predefined rule**, enable **RightCtrlHints**. Test **trigger + F11** to lower the volume. With the panel enabled, hold the trigger for half a second to see the shortcuts.
+4. In **Complex Modifications → Add predefined rule**, enable **FnHints**. Test **trigger + F11** to lower the volume. With the panel enabled, hold the trigger for half a second to see the shortcuts.
 
-**When updating**, save the preset, remove previous RightCtrlHints shortcut and swap rules from Complex Modifications, then enable the new preset. Active copies do not update automatically. RightCtrlHints writes only `RightCtrlHints.generated.json` in the [preset directory](https://karabiner-elements.pqrs.org/docs/json/location/) and leaves the active profile untouched. In shortcuts-only mode you can quit the app after enabling the rule.
+**Upgrading from RightCtrlHints** — Quit the old app before starting FnHints. Existing active rules keep working. If there is no FnHints preset, the app reads your original `RightCtrlHints.generated.json`. Saving creates `FnHints.generated.json` and leaves the old file intact. Check Login Items if the old app started at login.
+
+**When updating**, save the preset, remove previous FnHints or RightCtrlHints shortcut and swap rules from Complex Modifications, then enable the new preset. Active copies do not update automatically. FnHints writes only `FnHints.generated.json` in the [preset directory](https://karabiner-elements.pqrs.org/docs/json/location/) and leaves the active profile untouched. In shortcuts-only mode you can quit the app after enabling the rule.
 
 ### Check the download
 
 Keep both files under their original names in Downloads. In Terminal, run
 
 ~~~sh
-cd ~/Downloads && shasum -a 256 -c RightCtrlHints.dmg.sha256
+cd ~/Downloads && shasum -a 256 -c FnHints.dmg.sha256
 ~~~
 
-Expect `RightCtrlHints.dmg: OK`. The checksum checks that the file matches the published build. If it fails, stop and download both files again from the same official release.
+Expect `FnHints.dmg: OK`. The checksum checks that the file matches the published build. If it fails, stop and download both files again from the same official release.
 
 ### First launch
 
-The DMG is unsigned. The app has an ad hoc signature and has not been notarized by Apple. If macOS cannot verify the developer, check that you downloaded the app from this project's GitHub Releases and that the checksum matches. If you trust the app, follow [Apple's instructions](https://support.apple.com/en-us/102445). Go to **System Settings → Privacy & Security**, find **RightCtrlHints**, click **Open Anyway**, then confirm **Open**.
+The DMG is unsigned. The app has an ad hoc signature and has not been notarized by Apple. If macOS cannot verify the developer, check that you downloaded the app from this project's GitHub Releases and that the checksum matches. If you trust the app, follow [Apple's instructions](https://support.apple.com/en-us/102445). Go to **System Settings → Privacy & Security**, find **FnHints**, click **Open Anyway**, then confirm **Open**.
 
-![Installation diagram. Drag RightCtrlHints to Applications. If the developer cannot be verified, confirm the source and checksum before using Open Anyway in Privacy and Security.](docs/install-en.svg)
+![Installation diagram. Drag FnHints to Applications. If the developer cannot be verified, confirm the source and checksum before using Open Anyway in Privacy and Security.](docs/install-en.svg)
 
 Stop if macOS warns that the app is damaged, contains malware or will damage your Mac. Leave system security checks and download quarantine attributes in place.
 
 ### A. Shortcuts without installing the app
 
-With just Karabiner-Elements, copy [RightCtrlHints.standalone.json](rules/RightCtrlHints.standalone.json) into **Complex Modifications → Add your own rule** and save. It contains just the 12 shortcuts, without swaps or panel notifications. In a local checkout, `make copy-standalone` copies it for you.
+With just Karabiner-Elements, copy [FnHints.standalone.json](rules/FnHints.standalone.json) into **Complex Modifications → Add your own rule** and save. It contains just the 12 shortcuts, without swaps or panel notifications. In a local checkout, `make copy-standalone` copies it for you.
 
 ### B. Build from source
 
@@ -80,27 +84,27 @@ make test
 make app
 ~~~
 
-Drag `build/RightCtrlHints.app` into Applications and follow the setup steps above. The panel requires [send_user_command in Karabiner 16](https://karabiner-elements.pqrs.org/docs/releasenotes/#karabiner-elements-1600). Native Liquid Glass requires Xcode 26 or later and macOS 26 or later. Older versions use frosted glass.
+Drag `build/FnHints.app` into Applications and follow the setup steps above. The panel requires [send_user_command in Karabiner 16](https://karabiner-elements.pqrs.org/docs/releasenotes/#karabiner-elements-1600). Native Liquid Glass requires Xcode 26 or later and macOS 26 or later. Older versions use frosted glass.
 
-[GitHub Actions](https://github.com/carter-ya/RightCtrlHints/actions/workflows/check.yml) builds the universal installer on a GitHub-hosted macOS runner. Manual runs and pushes to `release/` branches produce a `RightCtrlHints-universal` test artifact. Push a version tag matching `Info.plist` (for example, `v1.5`) to publish. CI verifies both architectures, signatures and disk image, then a separate job rechecks SHA-256 and publishes those exact files to GitHub Releases.
+[GitHub Actions](https://github.com/carter-ya/FnHints/actions/workflows/check.yml) builds the universal installer on a GitHub-hosted macOS runner. Manual runs and pushes to `release/` branches produce a `FnHints-universal` test artifact. Push a version tag matching `Info.plist` (for example, `v1.6`) to publish. CI verifies both architectures, signatures and disk image, then a separate job rechecks SHA-256 and publishes those exact files to GitHub Releases.
 
 ## Start at login
 
-In **Shortcuts & Keyboards**, check **Start RightCtrlHints at login** for the panel. Uncheck it to turn it off. If macOS requests approval, open **System Settings → General → Login Items & Extensions**. You can also [add the app manually](https://support.apple.com/guide/mac-help/mh15189/mac). Shortcuts-only mode needs no login item.
+In **Shortcuts & Keyboards**, check **Start FnHints at login** for the panel. Uncheck it to turn it off. If macOS requests approval, open **System Settings → General → Login Items & Extensions**. You can also [add the app manually](https://support.apple.com/guide/mac-help/mh15189/mac). Shortcuts-only mode needs no login item.
 
 ## Panel rule files
 
-[View the JSON template](rules/RightCtrlHints.template.json) to inspect all 13 mappings. One tracks Right Ctrl and passes it through. The other twelve perform the actions above. The template uses `__UID__` in the local socket path. **Generate the rule on the Mac account that will use it** so the panel can receive events.
+[View the JSON template](rules/FnHints.template.json) to inspect all 13 mappings. One tracks Right Ctrl and passes it through. The other twelve perform the actions above. The template uses `__UID__` in the local socket path. **Generate the rule on the Mac account that will use it** so the panel can receive events.
 
 | File | How to use it |
 | --- | --- |
 | `build/rule.json` | Run `make rule` to generate it, then paste its contents into **Add your own rule**. `make copy-rule` also copies it for you. |
-| `build/RightCtrlHints.json` | The same rule wrapped in a Karabiner asset file for distribution to that account. |
+| `build/FnHints.json` | The same rule wrapped in a Karabiner asset file for distribution to that account. |
 
 If you already have the app, run this from the repository root to prepare the panel rule without rebuilding. Paste it into **Add your own rule** and save.
 
 ~~~sh
-sed "s/__UID__/$(id -u)/g" rules/RightCtrlHints.template.json | pbcopy
+sed "s/__UID__/$(id -u)/g" rules/FnHints.template.json | pbcopy
 ~~~
 
 ## Trigger and layout
@@ -114,7 +118,7 @@ sed "s/__UID__/$(id -u)/g" rules/RightCtrlHints.template.json | pbcopy
 
 ~~~sh
 make app
-bin=build/RightCtrlHints.app/Contents/MacOS/RightCtrlHints
+bin=build/FnHints.app/Contents/MacOS/FnHints
 "$bin" --list-keyboards
 "$bin" --rule --trigger right_option --swap 1234 5678 --swap 4321 8765 > build/custom.json && pbcopy < build/custom.json
 ~~~
@@ -127,7 +131,7 @@ Use the combined rule to replace the original shortcut rule.
 - **Unexpected media actions** — Check for your trigger and standard `f1`–`f12` events in Karabiner-EventViewer. Some keyboards need Fn Lock or a firmware mode change.
 - **A tile lights up but the action has no effect** — The tile confirms the key event. Dictation needs to be enabled in macOS. Brightness depends on the display, and playback commands depend on the media app.
 - **Multiple keyboards** — The panel shares one set of pressed keys. Unplugging an external keyboard resets it.
-- **Uninstall** — Remove the rule in Karabiner, delete `~/.config/karabiner/assets/complex_modifications/RightCtrlHints.generated.json` if present, remove the login item, quit RightCtrlHints from its keyboard menu in the menu bar and delete the app. Quitting the panel alone leaves the Karabiner mappings active.
+- **Uninstall** — Remove the rule in Karabiner, delete `~/.config/karabiner/assets/complex_modifications/FnHints.generated.json` if present, remove the login item, quit FnHints from the Fn menu in the menu bar and delete the app. Quitting the panel alone leaves the Karabiner mappings active.
 
 ## Development and privacy
 
@@ -138,8 +142,8 @@ Use the combined rule to replace the original shortcut rule.
 After changing shortcuts, run `make rule` and refresh both checked-in files.
 
 ~~~sh
-sed "s|/user/$(id -u)/|/user/__UID__/|g" build/rule.json > rules/RightCtrlHints.template.json
-cp build/standalone.json rules/RightCtrlHints.standalone.json
+sed "s|/user/$(id -u)/|/user/__UID__/|g" build/rule.json > rules/FnHints.template.json
+cp build/standalone.json rules/FnHints.standalone.json
 ~~~
 
 Run `make test` for the build, state transitions, device matching and JSON checks. It checks language selection and label widths, compares both rules with their checked-in versions and normalizes the panel account ID to `__UID__` for comparison. The Karabiner CLI validates the panel, standalone and multi-keyboard assets when installed at its standard path. Run `make test-ui` in a logged-in desktop session to exercise the panel and socket recovery. This test uses an isolated socket and sends no media actions.

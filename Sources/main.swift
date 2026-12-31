@@ -3,6 +3,14 @@
 import AppKit
 
 final class Agent: NSObject, NSApplicationDelegate {
+  static func menuIcon(at url: URL) -> NSImage? {
+    guard let image = NSImage(contentsOf: url) else { return nil }
+    image.size = NSSize(width: 20, height: 18)
+    image.isTemplate = true
+    image.accessibilityDescription = "FnHints"
+    return image
+  }
+
   let hud = HUD()
   let disconnect = DisconnectWatch()
   #if TESTING
@@ -16,8 +24,15 @@ final class Agent: NSObject, NSApplicationDelegate {
 
     @MainActor private func installMenu() {
       let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-      item.button?.image = NSImage(systemSymbolName: "keyboard", accessibilityDescription: "RightCtrlHints")
-      item.button?.toolTip = "RightCtrlHints"
+      if let url = Bundle.main.url(forResource: "MenuBarTemplate", withExtension: "svg"),
+        let icon = Self.menuIcon(at: url)
+      {
+        item.button?.image = icon
+      } else {
+        item.button?.title = "Fn"
+      }
+      item.button?.setAccessibilityLabel("FnHints")
+      item.button?.toolTip = "FnHints"
       let menu = NSMenu()
       menu.addItem(withTitle: SetupWindow.title + "…", action: #selector(configure), keyEquivalent: ",").target = self
       menu.addItem(withTitle: SwapPicker.chinese ? "预览快捷键" : "Preview Shortcuts",
@@ -25,7 +40,7 @@ final class Agent: NSObject, NSApplicationDelegate {
       menu.addItem(.separator())
       menu.addItem(withTitle: SwapPicker.chinese ? "单独复制互换规则…" : "Copy Separate Swap Rule…",
         action: #selector(configureSwap), keyEquivalent: "").target = self
-      menu.addItem(withTitle: SwapPicker.chinese ? "退出 RightCtrlHints" : "Quit RightCtrlHints",
+      menu.addItem(withTitle: SwapPicker.chinese ? "退出 FnHints" : "Quit FnHints",
         action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
       item.menu = menu
       statusItem = item
@@ -103,7 +118,7 @@ final class Agent: NSObject, NSApplicationDelegate {
     render()
   }
   @objc func preview() {
-    let preset = try? Preset.read(from: Preset.file)
+    let preset = try? Preset.load(from: Preset.file)
     state.preview(at: now, trigger: preset?.trigger ?? .rightCtrl)
     render()
   }

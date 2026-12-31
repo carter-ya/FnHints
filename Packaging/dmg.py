@@ -9,7 +9,7 @@ for suffix, zoom in [("", 1.0), ("@2x", 2.0)]:
         resvg_py.svg_to_bytes(svg_path="Packaging/background.svg", zoom=zoom)
     )
 
-files = ["build/universal/RightCtrlHints.app"]
+files = ["build/universal/FnHints.app"]
 symlinks = {"Applications": "/Applications"}
 format = "UDZO"
 icon = "Resources/AppIcon.icns"
@@ -17,4 +17,4 @@ background = "build/dmg-background.png"
 window_rect = ((180, 140), (640, 360))
 icon_size = 112
 text_size = 14
-icon_locations = {"RightCtrlHints.app": (156, 168), "Applications": (484, 168)}
+icon_locations = {"FnHints.app": (156, 168), "Applications": (484, 168)}

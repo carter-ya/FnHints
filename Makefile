@@ -1,6 +1,6 @@
 SHELL := /bin/bash
-APP := build/RightCtrlHints.app
-BIN := $(APP)/Contents/MacOS/RightCtrlHints
+APP := build/FnHints.app
+BIN := $(APP)/Contents/MacOS/FnHints
 CLI := /Applications/Karabiner-Elements.app/Contents/Helpers/karabiner_cli
 SOURCES := $(wildcard Sources/*.swift)
 ARCH := $(shell uname -m)
@@ -9,11 +9,11 @@ FLAGS := -swift-version 5 -target $(ARCH)-apple-macos14.0 -module-cache-path bui
 all: app rule
 app: $(BIN)
 
-$(BIN): $(SOURCES) Makefile Info.plist LICENSE Resources/AppIcon.icns
+$(BIN): $(SOURCES) Makefile Info.plist LICENSE Resources/AppIcon.icns Resources/MenuBarTemplate.svg
 	mkdir -p "$(APP)/Contents/MacOS" "$(APP)/Contents/Resources" build/module-cache
 	xcrun swiftc $(FLAGS) -O $(SOURCES) -o "$@"
 	cp Info.plist "$(APP)/Contents/"
-	cp LICENSE Resources/AppIcon.icns "$(APP)/Contents/Resources/"
+	cp LICENSE Resources/AppIcon.icns Resources/MenuBarTemplate.svg "$(APP)/Contents/Resources/"
 	codesign --force --sign - "$(APP)"
 	codesign --verify --strict "$(APP)"
 	touch "$(APP)"
@@ -33,15 +33,15 @@ icon: Resources/AppIcon.svg
 # export cannot truncate a previously generated rule.
 rule: $(BIN)
 	@json=$$("$(BIN)" --rule) && test -n "$$json" && printf '%s\n' "$$json" > build/rule.json
-	@json=$$("$(BIN)" --asset) && test -n "$$json" && printf '%s\n' "$$json" > build/RightCtrlHints.json
+	@json=$$("$(BIN)" --asset) && test -n "$$json" && printf '%s\n' "$$json" > build/FnHints.json
 	@json=$$("$(BIN)" --rule --standalone) && test -n "$$json" && printf '%s\n' "$$json" > build/standalone.json
-	@json=$$("$(BIN)" --asset --standalone) && test -n "$$json" && printf '%s\n' "$$json" > build/RightCtrlHints.standalone.json
+	@json=$$("$(BIN)" --asset --standalone) && test -n "$$json" && printf '%s\n' "$$json" > build/FnHints.standalone.json
 
 copy-rule: rule
 	pbcopy < build/rule.json
 
 copy-standalone:
-	pbcopy < rules/RightCtrlHints.standalone.json
+	pbcopy < rules/FnHints.standalone.json
 
 swap: $(BIN)
 	"$(BIN)" --configure-swap
@@ -52,25 +52,26 @@ build/tests: $(SOURCES) Tests/Tests.swift Makefile
 
 test: rule build/tests
 	build/tests --logic
-	@sed "s|/user/$$(id -u)/|/user/__UID__/|g" build/rule.json | cmp - rules/RightCtrlHints.template.json || { \
+	@sed "s|/user/$$(id -u)/|/user/__UID__/|g" build/rule.json | cmp - rules/FnHints.template.json || { \
 		echo "Rule template differs from the generated rule. See README.md to regenerate it." >&2; exit 1; \
 	}
-	cmp build/standalone.json rules/RightCtrlHints.standalone.json
+	cmp build/standalone.json rules/FnHints.standalone.json
 	plutil -lint Info.plist
+	cmp Resources/MenuBarTemplate.svg "$(APP)/Contents/Resources/MenuBarTemplate.svg"
 	@icon=$$(plutil -extract CFBundleIconFile raw "$(APP)/Contents/Info.plist") && \
 		cmp Resources/AppIcon.icns "$(APP)/Contents/Resources/$$icon"
 	@if [[ -x "$(CLI)" ]]; then \
 		"$(BIN)" --asset --swap 12 34 --swap 123 456 > build/test-multi.json && \
 		"$(CLI)" --lint-complex-modifications "$$PWD/build/test-multi.json" && \
-		"$(CLI)" --lint-complex-modifications "$$PWD/build/RightCtrlHints.json" && \
-		"$(CLI)" --lint-complex-modifications "$$PWD/build/RightCtrlHints.standalone.json"; \
+		"$(CLI)" --lint-complex-modifications "$$PWD/build/FnHints.json" && \
+		"$(CLI)" --lint-complex-modifications "$$PWD/build/FnHints.standalone.json"; \
 	fi
 
 test-ui: build/tests
 	build/tests --test
 
-UNIVERSAL := build/universal/RightCtrlHints.app
-DMG := build/RightCtrlHints.dmg
+UNIVERSAL := build/universal/FnHints.app
+DMG := build/FnHints.dmg
 
 build/dmg-tools/.ready: Makefile
 	python3 -m venv build/dmg-tools
@@ -78,14 +79,14 @@ build/dmg-tools/.ready: Makefile
 	touch "$@"
 
 dmg: build/dmg-tools/.ready
-	$(MAKE) app ARCH=arm64 APP=build/arm64/RightCtrlHints.app
-	$(MAKE) app ARCH=x86_64 APP=build/x86_64/RightCtrlHints.app
-	ditto build/arm64/RightCtrlHints.app "$(UNIVERSAL)"
-	xcrun lipo -create build/{arm64,x86_64}/RightCtrlHints.app/Contents/MacOS/RightCtrlHints \
-		-output "$(UNIVERSAL)/Contents/MacOS/RightCtrlHints"
+	$(MAKE) app ARCH=arm64 APP=build/arm64/FnHints.app
+	$(MAKE) app ARCH=x86_64 APP=build/x86_64/FnHints.app
+	ditto build/arm64/FnHints.app "$(UNIVERSAL)"
+	xcrun lipo -create build/{arm64,x86_64}/FnHints.app/Contents/MacOS/FnHints \
+		-output "$(UNIVERSAL)/Contents/MacOS/FnHints"
 	codesign --force --sign - "$(UNIVERSAL)"
 	codesign --verify --strict --all-architectures "$(UNIVERSAL)"
-	build/dmg-tools/bin/dmgbuild -s Packaging/dmg.py RightCtrlHints "$(DMG)"
+	build/dmg-tools/bin/dmgbuild -s Packaging/dmg.py FnHints "$(DMG)"
 	/bin/bash Packaging/verify.sh "$(DMG)"
 	cd build && shasum -a 256 "$(notdir $(DMG))" > "$(notdir $(DMG)).sha256" && \
 		shasum -a 256 -c "$(notdir $(DMG)).sha256"

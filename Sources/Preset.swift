@@ -10,9 +10,17 @@ struct Preset: Equatable {
 
   static let file = FileManager.default.homeDirectoryForCurrentUser
     .appendingPathComponent(
-      ".config/karabiner/assets/complex_modifications/RightCtrlHints.generated.json")
+      ".config/karabiner/assets/complex_modifications/FnHints.generated.json")
 
-  static func read(from url: URL) throws -> Preset? {
+  // Read a legacy preset only when there is no FnHints file. Save always
+  // writes the new path and never edits the old file or the active profile.
+  static func load(from url: URL) throws -> Preset? {
+    if let current = try read(from: url) { return current }
+    let legacy = url.deletingLastPathComponent().appendingPathComponent("RightCtrlHints.generated.json")
+    return try read(from: legacy, legacy: true)
+  }
+
+  static func read(from url: URL, legacy: Bool = false) throws -> Preset? {
     guard FileManager.default.fileExists(atPath: url.path) else { return nil }
     let data = try Data(contentsOf: url)
     typealias Object = Karabiner.Object
@@ -40,7 +48,14 @@ struct Preset: Equatable {
       throw CocoaError(.fileReadCorruptFile)
     }
     // Refuse to overwrite a foreign or hand-edited rule pack.
-    let expected = try Karabiner.asset(standalone: standalone, swaps: swaps, trigger: trigger)
+    var expected = try Karabiner.asset(standalone: standalone, swaps: swaps, trigger: trigger)
+    if legacy {
+      // Compare the full generated structure, including the old variable names.
+      let original = String(decoding: expected, as: UTF8.self)
+        .replacingOccurrences(of: "FnHints", with: "RightCtrlHints")
+        .replacingOccurrences(of: "fnhints_", with: "rightctrlhints_")
+      expected = Data(original.utf8)
+    }
     guard (asset as NSDictionary).isEqual(try JSONSerialization.jsonObject(with: expected))
     else { throw CocoaError(.fileWriteFileExists) }
     return Preset(standalone: standalone, trigger: trigger, swaps: swaps)

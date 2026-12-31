@@ -1,5 +1,5 @@
 {
-  "description" : "RightCtrlHints · Right Control + F1–F12 on external keyboards (no panel)",
+  "description" : "FnHints · Right Control + F1–F12 on external keyboards (no panel)",
   "manipulators" : [
     {
       "conditions" : [

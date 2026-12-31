@@ -10,6 +10,7 @@ func testLogic() {
   try! testTriggers()
   testKeyboards()
   try! testPresets()
+  try! testLegacyPreset()
   testPanelText()
   let keyboard: [String: Any] = ["PrimaryUsagePage": 1, "PrimaryUsage": 6]
   let matches = DisconnectWatch.isExternalKeyboard
@@ -137,6 +138,7 @@ final class DesktopTests {
   func start() {
     testLogic()
     testSwapPicker()
+    testMenuIcon()
     for (symbol, _) in hints {
       check(NSImage(systemSymbolName: symbol, accessibilityDescription: nil) != nil, symbol)
     }
@@ -406,7 +408,7 @@ func testSwapPicker() {
 
 func testPresets() throws {
   let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-  let file = directory.appendingPathComponent("assets/complex_modifications/RightCtrlHints.generated.json")
+  let file = directory.appendingPathComponent("assets/complex_modifications/FnHints.generated.json")
   defer { try? FileManager.default.removeItem(at: directory) }
   let devices = [Karabiner.Device(vendor: 12, product: 34), .init(vendor: 123, product: 456)]
   for standalone in [false, true] {
@@ -517,4 +519,41 @@ func testTriggers() throws {
   check(Button.parse(Data(#"{"key":0,"down":true,"trigger":"unknown"}"#.utf8)) == nil, "unknown trigger")
   check(PanelText.preferred(["zh"]).heading(.rightAlt) == "右 Alt 快捷键", "physical label")
   print("PASS eight physical triggers × two layouts × two modes, preset and HUD labels")
+}
+
+func testLegacyPreset() throws {
+  let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+  try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
+  defer { try? FileManager.default.removeItem(at: directory) }
+  let file = directory.appendingPathComponent("FnHints.generated.json")
+  let old = directory.appendingPathComponent("RightCtrlHints.generated.json")
+  let original = Preset(trigger: .rightAlt, swaps: [.init(vendor: 10, product: 20)])
+  let data = try Karabiner.asset(standalone: false, swaps: original.swaps, trigger: .rightAlt)
+  let legacy = Data(String(decoding: data, as: UTF8.self)
+    .replacingOccurrences(of: "FnHints", with: "RightCtrlHints")
+    .replacingOccurrences(of: "fnhints_", with: "rightctrlhints_").utf8)
+  try legacy.write(to: old)
+  check(try Preset.load(from: file) == original, "read old keyboard choices")
+  try original.save(to: file)
+  check(try Data(contentsOf: file) == data, "save new name even with identical choices")
+  try Preset(standalone: true, trigger: .menu).save(to: file)
+  check(try Preset.load(from: file)?.trigger == .menu, "prefer new preset")
+  check(try Data(contentsOf: old) == legacy, "keep original preset unchanged")
+  print("PASS RightCtrlHints upgrade, original preserved, FnHints takes priority")
+}
+
+func testMenuIcon() {
+  let url = URL(fileURLWithPath: "Resources/MenuBarTemplate.svg")
+  guard let image = Agent.menuIcon(at: url) else { fatalError("missing Fn mark") }
+  check(image.isTemplate && image.size == NSSize(width: 20, height: 18), "menu bar template")
+  guard let data = image.tiffRepresentation, let pixels = NSBitmapImageRep(data: data) else {
+    fatalError("could not render menu icon")
+  }
+  func alpha(_ x: Int, _ y: Int) -> CGFloat {
+    pixels.colorAt(x: x * pixels.pixelsWide / 20, y: y * pixels.pixelsHigh / 18)!.alphaComponent
+  }
+  check(alpha(2, 1) > 0.8 && alpha(10, 1) > 0.8 && alpha(17, 1) > 0.8, "three indicators")
+  check(alpha(6, 1) < 0.2 && alpha(13, 1) < 0.2, "indicator gaps")
+  check(alpha(2, 10) > 0.8 && alpha(4, 10) < 0.2 && alpha(15, 13) < 0.2, "Fn cutouts")
+  print("PASS FnHints monochrome menu bar template and letter cutouts")
 }

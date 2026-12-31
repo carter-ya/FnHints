@@ -20,7 +20,7 @@ jobs:
           fi
       - run: make test
       - name: Build and verify the Apple silicon app
-        run: make app ARCH=arm64 APP=build/arm64/RightCtrlHints.app
+        run: make app ARCH=arm64 APP=build/arm64/FnHints.app
       - uses: actions/setup-python@v7
         if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/heads/release/') || startsWith(github.ref, 'refs/tags/v')
         with:
@@ -31,10 +31,10 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/heads/release/') || startsWith(github.ref, 'refs/tags/v')
         with:
-          name: RightCtrlHints-universal
+          name: FnHints-universal
           path: |
-            build/RightCtrlHints.dmg
-            build/RightCtrlHints.dmg.sha256
+            build/FnHints.dmg
+            build/FnHints.dmg.sha256
           if-no-files-found: error
 
   release:
@@ -46,12 +46,12 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: RightCtrlHints-universal
+          name: FnHints-universal
       - name: Verify and publish the tested installer
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          sha256sum --check --strict RightCtrlHints.dmg.sha256
+          sha256sum --check --strict FnHints.dmg.sha256
           base="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME"
           {
             echo "Universal DMG · macOS 14+ · Karabiner-Elements 16+"
@@ -63,9 +63,9 @@ jobs:
             echo
             echo 'SHA-256'
             echo '~~~'
-            cat RightCtrlHints.dmg.sha256
+            cat FnHints.dmg.sha256
             echo '~~~'
           } > notes.md
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
-            --verify-tag --title "RightCtrlHints $GITHUB_REF_NAME" --notes-file notes.md \
-            RightCtrlHints.dmg RightCtrlHints.dmg.sha256
+            --verify-tag --title "FnHints $GITHUB_REF_NAME" --notes-file notes.md \
+            FnHints.dmg FnHints.dmg.sha256

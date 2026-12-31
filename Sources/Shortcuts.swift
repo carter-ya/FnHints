@@ -50,7 +50,7 @@ enum Karabiner {
     }
 
     let alternate = swaps.isEmpty ? nil : trigger.swapped
-    let layer = "rightctrlhints_" + trigger.rawValue
+    let layer = "fnhints_" + trigger.rawValue
     let needsLayer = trigger == .menu || alternate != nil
     var mappings: [Object] = []
     let selectedDevices = swapConditions(swaps)
@@ -104,7 +104,7 @@ enum Karabiner {
       }
     }
     let label = trigger == .rightCtrl ? "Right Control" : trigger.english
-    var description = "RightCtrlHints · \(label) + F1–F12 on external keyboards"
+    var description = "FnHints · \(label) + F1–F12 on external keyboards"
     if standalone { description += " (no panel)" }
     if !swaps.isEmpty {
       description += " + device-specific Command/Option swap"
@@ -144,7 +144,7 @@ enum Karabiner {
   static func swapRule(_ swaps: [Device]) throws -> Data {
     guard !swaps.isEmpty else { throw CocoaError(.validationMissingMandatoryProperty) }
     return try json([
-      "description": "RightCtrlHints · Command ↔ Option",
+      "description": "FnHints · Command ↔ Option",
       "manipulators": swapMappings(swapConditions(swaps)),
     ])
   }
@@ -157,16 +157,16 @@ enum Karabiner {
   static func asset(standalone: Bool, swaps: [Device], trigger: Trigger = .rightCtrl) throws -> Data
   {
     try json([
-      "title": "RightCtrlHints",
+      "title": "FnHints",
       "rules": [rule(standalone: standalone, swaps: swaps, trigger: trigger)],
     ])
   }
 
   static func export(_ arguments: [String]) throws -> Data {
     let usage =
-      "Usage: RightCtrlHints --rule|--asset [--standalone] [--trigger KEY_CODE] [--swap VENDOR_ID PRODUCT_ID]... (decimal IDs)"
+      "Usage: FnHints --rule|--asset [--standalone] [--trigger KEY_CODE] [--swap VENDOR_ID PRODUCT_ID]... (decimal IDs)"
     let invalid = NSError(
-      domain: "RightCtrlHints", code: 64, userInfo: [NSLocalizedDescriptionKey: usage])
+      domain: "FnHints", code: 64, userInfo: [NSLocalizedDescriptionKey: usage])
     guard let format = arguments.first, ["--rule", "--asset"].contains(format) else {
       throw invalid
     }
