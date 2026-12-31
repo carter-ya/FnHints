@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="260" viewBox="0 0 1120 260" role="img" aria-labelledby="title">
+  <title id="title">把 RightCtrlHints 拖进「应用程序」。若无法验证开发者，确认来源和校验值后，到「隐私与安全性」点「仍要打开」。</title>
+  <defs>
+    <linearGradient id="sky" x2="1" y2=".6">
+      <stop stop-color="#eff7ff"/><stop offset="1" stop-color="#e0ebff"/>
+    </linearGradient>
+    <linearGradient id="blue" x2=".5" y2="1">
+      <stop stop-color="#6fc1ff"/><stop offset="1" stop-color="#2d68f9"/>
+    </linearGradient>
+  </defs>
+  <rect width="1120" height="260" rx="23" fill="url(#sky)"/>
+  <path d="M524 28V232" stroke="#bdcfed" stroke-width="2"/>
+  <g font-family="Arial, PingFang SC, sans-serif" fill="#132d5a">
+    <g font-size="24" font-weight="bold">
+      <text x="38" y="52">拖入「应用程序」后打开</text>
+      <text x="564" y="52">仅在无法验证开发者时</text>
+    </g>
+    <g transform="translate(90 85)">
+      <rect width="90" height="90" rx="21" fill="url(#blue)"/>
+      <path d="M19 25H70M19 48V63" stroke="#bceeff" stroke-width="15" stroke-linecap="round"/>
+      <rect x="24" y="30" width="59" height="46" rx="10" fill="#1130a3"/>
+      <text x="53" y="61" font-weight="bold" font-size="23" text-anchor="middle" fill="white">Ctrl</text>
+    </g>
+    <path d="M229 130H291M273 112L291 130L273 148" fill="none" stroke="#346ce1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path fill="#3689de" d="M341 108V99Q341 91 349 91H377L387 101H434Q442 101 442 109V124H341Z"/>
+    <rect x="341" y="108" width="101" height="63" rx="8" fill="#6cc5fa"/>
+    <path d="M378 155L396 122M389 122L407 155M373 145H411" stroke="#21659c" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <g font-size="19" text-anchor="middle">
+      <text x="135" y="215">RightCtrlHints</text>
+      <text x="392" y="215">应用程序</text>
+    </g>
+    <text x="564" y="98" font-size="21">系统设置 → 隐私与安全性</text>
+    <rect x="564" y="119" width="516" height="72" fill="white" rx="15"/>
+    <text x="585" y="162" font-size="21" font-weight="bold">RightCtrlHints</text>
+    <rect x="889" y="134" width="172" height="42" fill="#165bd7" rx="12"/>
+    <text x="975" y="162" fill="white" text-anchor="middle" font-weight="bold" font-size="19">仍要打开</text>
+    <text x="565" y="227" font-size="18" fill="#445c80">请先确认下载来源可信，且校验值一致。</text>
+  </g>
+</svg>

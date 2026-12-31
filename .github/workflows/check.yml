@@ -1,5 +1,5 @@
 name: Build and test
-on: [push, pull_request]
+on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
 jobs:
@@ -7,9 +7,63 @@ jobs:
     # Run tests on Intel while hosted arm64 runners are capacity constrained.
     runs-on: macos-15-intel
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - name: Check release version
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+        run: |
+          version=$(plutil -extract CFBundleShortVersionString raw Info.plist)
+          if [[ "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "Release tag must match Info.plist (v$version)." >&2
+            exit 1
+          fi
       - run: make test
       - name: Build and verify the Apple silicon app
         run: make app ARCH=arm64 APP=build/arm64/RightCtrlHints.app
+      - name: Package universal installer
+        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/heads/release/') || startsWith(github.ref, 'refs/tags/v')
+        run: |
+          command -v rsvg-convert || brew install librsvg
+          make dmg
+      - uses: actions/upload-artifact@v7
+        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/heads/release/') || startsWith(github.ref, 'refs/tags/v')
+        with:
+          name: RightCtrlHints-universal
+          path: |
+            build/RightCtrlHints.dmg
+            build/RightCtrlHints.dmg.sha256
+          if-no-files-found: error
+
+  release:
+    needs: check
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: RightCtrlHints-universal
+      - name: Verify and publish the tested installer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum --check --strict RightCtrlHints.dmg.sha256
+          base="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME"
+          {
+            echo "Universal DMG · macOS 14+ · Karabiner-Elements 16+"
+            echo
+            echo "[安装指南]($base/README.zh-CN.md#安装方法) · [Installation guide]($base/README.md#setup)"
+            echo
+            echo "DMG 未签名，应用使用临时签名，未经 Apple 公证。请先核对下载来源和校验值。"
+            echo "The DMG is unsigned. The app is ad hoc signed and has not been notarized by Apple."
+            echo
+            echo 'SHA-256'
+            echo '~~~'
+            cat RightCtrlHints.dmg.sha256
+            echo '~~~'
+          } > notes.md
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --title "RightCtrlHints $GITHUB_REF_NAME" --notes-file notes.md \
+            RightCtrlHints.dmg RightCtrlHints.dmg.sha256

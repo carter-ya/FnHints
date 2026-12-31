@@ -30,16 +30,18 @@ struct Shortcut {
 
 enum Karabiner {
   typealias Object = [String: Any]
-  struct Device {
+  struct Device: Hashable {
     let vendor: UInt16
     let product: UInt16
   }
 
-  static func rule(standalone: Bool = false, swap: Device? = nil) -> Object {
-    let external: Object = ["is_keyboard": true, "is_built_in_keyboard": false]
-    func condition(_ device: Object) -> [Object] {
-      [["type": "device_if", "identifiers": [device]]]
-    }
+  private static let external: Object = ["is_keyboard": true, "is_built_in_keyboard": false]
+
+  private static func condition(_ devices: [Object]) -> [Object] {
+    [["type": "device_if", "identifiers": devices]]
+  }
+
+  private static func rule(standalone: Bool, swaps: [Device]) -> Object {
     func notice(_ key: Int, _ down: Bool) -> Object {
       let payload: Object = ["key": key, "down": down]
       return ["send_user_command": ["endpoint": Bridge.path, "payload": payload] as Object]
@@ -52,7 +54,7 @@ enum Karabiner {
       let from: Object = ["key_code": name, "modifiers": modifiers]
       let action = key == 0 ? ["key_code": name] : Shortcut.all[key - 1].action
       var mapping: Object = [
-        "type": "basic", "conditions": condition(external), "from": from, "to": [action],
+        "type": "basic", "conditions": condition([external]), "from": from, "to": [action],
       ]
       if !standalone {
         // Karabiner repeats only the last output. Keep the real action last.
@@ -61,48 +63,73 @@ enum Karabiner {
       }
       return mapping
     }
-    if let swap {
-      var device = external
-      device["vendor_id"] = Int(swap.vendor)
-      device["product_id"] = Int(swap.product)
-      for side in ["left", "right"] {
-        for (source, target) in [("command", "option"), ("option", "command")] {
-          var from: Object = ["key_code": "\(side)_\(source)"]
-          if side == "left" { from["modifiers"] = ["optional": ["any"]] }
-          mappings.append([
-            "type": "basic", "conditions": condition(device), "from": from,
-            "to": [["key_code": "\(side)_\(target)"]],
-          ])
-        }
-      }
-    }
     var description = "RightCtrlHints · Right Control + F1–F12 on external keyboards"
     if standalone { description += " (no panel)" }
-    if swap != nil { description += " + device-specific Command/Option swap" }
+    if !swaps.isEmpty {
+      description += " + device-specific Command/Option swap"
+      mappings += swapMappings(swaps)
+    }
     return ["description": description, "manipulators": mappings]
   }
 
+  private static func swapMappings(_ swaps: [Device]) -> [Object] {
+    // Karabiner matches any entry in a single device_if condition.
+    var seen = Set<Device>()
+    let devices = swaps.filter { seen.insert($0).inserted }.map { swap in
+      var device = external
+      device["vendor_id"] = Int(swap.vendor)
+      device["product_id"] = Int(swap.product)
+      return device
+    }
+    var mappings: [Object] = []
+    for side in ["left", "right"] {
+      for (source, target) in [("command", "option"), ("option", "command")] {
+        var from: Object = ["key_code": "\(side)_\(source)"]
+        if side == "left" { from["modifiers"] = ["optional": ["any"]] }
+        mappings.append([
+          "type": "basic", "conditions": condition(devices), "from": from,
+          "to": [["key_code": "\(side)_\(target)"]],
+        ])
+      }
+    }
+    return mappings
+  }
+
+  static func swapRule(_ swaps: [Device]) throws -> Data {
+    guard !swaps.isEmpty else { throw CocoaError(.validationMissingMandatoryProperty) }
+    return try json([
+      "description": "RightCtrlHints · Command ↔ Option",
+      "manipulators": swapMappings(swaps),
+    ])
+  }
+
+  private static func json(_ object: Object) throws -> Data {
+    try JSONSerialization.data(
+      withJSONObject: object, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes])
+  }
+
+  static func asset(standalone: Bool, swaps: [Device]) throws -> Data {
+    try json(["title": "RightCtrlHints", "rules": [rule(standalone: standalone, swaps: swaps)]])
+  }
+
   static func export(_ arguments: [String]) throws -> Data {
-    let usage = "Usage: RightCtrlHints --rule|--asset [--standalone] [--swap VENDOR_ID PRODUCT_ID] (decimal IDs)"
+    let usage = "Usage: RightCtrlHints --rule|--asset [--standalone] [--swap VENDOR_ID PRODUCT_ID]... (decimal IDs)"
     let invalid = NSError(
       domain: "RightCtrlHints", code: 64, userInfo: [NSLocalizedDescriptionKey: usage])
     guard let format = arguments.first, ["--rule", "--asset"].contains(format) else {
       throw invalid
     }
     let standalone = arguments.dropFirst().first == "--standalone"
-    let options = Array(arguments.dropFirst(standalone ? 2 : 1))
-    var swap: Device?
-    if !options.isEmpty {
-      guard options.count == 3, options[0] == "--swap",
-        let vendor = UInt16(options[1]), let product = UInt16(options[2]),
+    var options = arguments.dropFirst(standalone ? 2 : 1)
+    var swaps: [Device] = []
+    while let option = options.popFirst() {
+      guard option == "--swap", let v = options.popFirst(), let p = options.popFirst(),
+        let vendor = UInt16(v), let product = UInt16(p),
         vendor > 0, product > 0
       else { throw invalid }
-      swap = Device(vendor: vendor, product: product)
+      swaps.append(Device(vendor: vendor, product: product))
     }
-    let mapping = rule(standalone: standalone, swap: swap)
-    let asset: Object = ["title": "RightCtrlHints", "rules": [mapping]]
-    return try JSONSerialization.data(
-      withJSONObject: format == "--rule" ? mapping : asset,
-      options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes])
+    if format == "--asset" { return try asset(standalone: standalone, swaps: swaps) }
+    return try json(rule(standalone: standalone, swaps: swaps))
   }
 }

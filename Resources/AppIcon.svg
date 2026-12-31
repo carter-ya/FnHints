@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <title>RightCtrlHints — right Control key</title>
+  <defs>
+    <path id="tile" d="M390 100H634C739 100 786 110 832 141Q924 203 924 363V661Q924 821 832 883C786 914 739 924 634 924H390C285 924 238 914 192 883Q100 821 100 661V363Q100 203 192 141C238 110 285 100 390 100Z"/>
+    <clipPath id="bounds"><use xlink:href="#tile"/></clipPath>
+    <linearGradient id="base" x1=".35" y1="0" x2=".65" y2="1">
+      <stop stop-color="#6ebfff"/>
+      <stop offset="1" stop-color="#3377fe"/>
+    </linearGradient>
+    <linearGradient id="panel" x1=".35" y1="0" x2=".65" y2="1">
+      <stop stop-color="#c0f5ff"/>
+      <stop offset="1" stop-color="#70c2ff"/>
+    </linearGradient>
+    <linearGradient id="key" x1=".12" y1="0" x2=".67" y2="1">
+      <stop stop-color="#2250d5"/>
+      <stop offset="1" stop-color="#080e84"/>
+    </linearGradient>
+    <linearGradient id="edge" x2="0" y2="1">
+      <stop stop-color="white" stop-opacity=".83"/>
+      <stop offset=".55" stop-color="white" stop-opacity=".2"/>
+      <stop offset="1" stop-color="white" stop-opacity=".03"/>
+    </linearGradient>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="19"/>
+    </filter>
+    <filter id="tight" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="6"/>
+    </filter>
+    <g id="keyboard">
+      <rect x="194" y="227" width="192" height="201" rx="48"/>
+      <rect x="416" y="227" width="192" height="201" rx="48"/>
+      <rect x="638" y="227" width="192" height="201" rx="48"/>
+      <rect x="194" y="458" width="192" height="266" rx="48"/>
+    </g>
+    <rect id="keycap" x="335" y="376" width="509" height="398" rx="101"/>
+    <g id="ctrl">
+      <path d="M198 78H155C150 53 132 38 105 38C67 38 45 67 45 114S67 190 105 190C132 190 150 176 156 151H199C192 198 156 228 105 228C41 228 0 184 0 114S41 0 105 0C157 0 193 33 198 78Z"/>
+      <path d="M239 18H281V61H314V94H281V171Q281 193 303 193L314 192V224Q306 226 291 226Q239 226 239 178V94H215V61H239Z"/>
+      <path d="M345 61H385V89H386Q397 55 441 60V100Q387 95 387 143V224H345Z"/>
+      <path d="M468 4H510V224H468Z"/>
+    </g>
+  </defs>
+  <use xlink:href="#tile" fill="url(#base)"/>
+  <g clip-path="url(#bounds)">
+    <use xlink:href="#tile" stroke="url(#edge)" stroke-width="12" fill="none"/>
+    <use xlink:href="#keyboard" fill="#083ba9" opacity=".3" y="22" filter="url(#soft)"/>
+    <use xlink:href="#keyboard" fill="#083ba9" opacity=".22" y="6" filter="url(#tight)"/>
+    <use xlink:href="#keyboard" fill="url(#panel)" stroke="url(#edge)" stroke-width="5"/>
+    <use xlink:href="#keycap" fill="#083ba9" opacity=".3" y="22" filter="url(#soft)"/>
+    <use xlink:href="#keycap" fill="#083ba9" opacity=".22" y="6" filter="url(#tight)"/>
+    <use xlink:href="#keycap" fill="#06147a" y="11" opacity=".15"/>
+    <use xlink:href="#keycap" fill="url(#key)" fill-opacity=".84" stroke="url(#edge)" stroke-width="4"/>
+    <use xlink:href="#ctrl" transform="translate(403 490) scale(.73)" fill="#ffffff"/>
+  </g>
+</svg>

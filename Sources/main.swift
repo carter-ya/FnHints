@@ -10,6 +10,33 @@ final class Agent: NSObject, NSApplicationDelegate {
     let endpoint = Endpoint("/tmp/rch-\(UUID().uuidString)/hints.sock")
   #else
     let endpoint = Endpoint(Bridge.path)
+    private let picker = SwapPicker()
+    private var setup: SetupWindow?
+    private var statusItem: NSStatusItem?
+
+    @MainActor private func installMenu() {
+      let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+      item.button?.image = NSImage(systemSymbolName: "keyboard", accessibilityDescription: "RightCtrlHints")
+      item.button?.toolTip = "RightCtrlHints"
+      let menu = NSMenu()
+      menu.addItem(withTitle: SetupWindow.title + "…", action: #selector(configure), keyEquivalent: ",").target = self
+      menu.addItem(withTitle: SwapPicker.chinese ? "预览快捷键" : "Preview Shortcuts",
+        action: #selector(preview), keyEquivalent: "").target = self
+      menu.addItem(.separator())
+      menu.addItem(withTitle: SwapPicker.chinese ? "单独复制互换规则…" : "Copy Separate Swap Rule…",
+        action: #selector(configureSwap), keyEquivalent: "").target = self
+      menu.addItem(withTitle: SwapPicker.chinese ? "退出 RightCtrlHints" : "Quit RightCtrlHints",
+        action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+      item.menu = menu
+      statusItem = item
+    }
+
+    @objc private func configureSwap() { picker.show() }
+
+    @MainActor @objc private func configure() {
+      if setup?.window?.isVisible != true { setup = SetupWindow() }
+      setup?.present()
+    }
   #endif
   private var state = HintState()
   private var alarm: DispatchSourceTimer?
@@ -17,6 +44,18 @@ final class Agent: NSObject, NSApplicationDelegate {
   var now: Double { Double(DispatchTime.now().uptimeNanoseconds) / 1e9 }
 
   func applicationDidFinishLaunching(_ note: Notification) {
+    #if !TESTING
+      if CommandLine.arguments.dropFirst().first == "--setup" {
+        configure()
+        return
+      }
+      if CommandLine.arguments.dropFirst().first == "--configure-swap" {
+        // The standalone picker must never take over a running panel's socket.
+        picker.show { NSApp.terminate(nil) }
+        return
+      }
+      installMenu()
+    #endif
     endpoint.bridge.onButton = { [weak self] e in
       guard let self else { return }
       self.state.receive(e, at: self.now)
@@ -43,7 +82,12 @@ final class Agent: NSObject, NSApplicationDelegate {
       disconnect.removed = { [weak self] in self?.reset() }
       disconnect.start()
       reconnect()
-      if CommandLine.arguments.contains("--preview") { preview() }
+      if CommandLine.arguments.contains("--preview") {
+        preview()
+      } else if !UserDefaults.standard.bool(forKey: SetupWindow.shownKey) {
+        configure()
+        UserDefaults.standard.set(true, forKey: SetupWindow.shownKey)
+      }
     #endif
   }
   func applicationWillTerminate(_ note: Notification) {
@@ -58,7 +102,7 @@ final class Agent: NSObject, NSApplicationDelegate {
     state = HintState()
     render()
   }
-  func preview() {
+  @objc func preview() {
     state.preview(at: now)
     render()
   }
@@ -111,6 +155,15 @@ final class Agent: NSObject, NSApplicationDelegate {
   }
 #else
   let arguments = Array(CommandLine.arguments.dropFirst())
+  if arguments == ["--list-keyboards"] {
+    do {
+      for keyboard in try Keyboard.connected() { print(keyboard.label) }
+    } catch {
+      fputs("Cannot list Karabiner keyboards: \(error.localizedDescription)\n", stderr)
+      exit(1)
+    }
+    exit(0)
+  }
   if let flag = arguments.first, ["--rule", "--asset", "--standalone", "--swap"].contains(flag) {
     var data: Data
     do {

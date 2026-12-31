@@ -1,6 +1,6 @@
 # RightCtrlHints
 
-[简体中文](README.zh-CN.md) · [Setup](#setup) · [Start at login](#start-at-login) · [Standalone rule](rules/RightCtrlHints.standalone.json) · [License](LICENSE)
+[简体中文](README.zh-CN.md) · [Download DMG](https://github.com/carter-ya/RightCtrlHints/releases/latest/download/RightCtrlHints.dmg) · [Setup](#setup) · [Swap Command and Option](#optional-command-and-option-swap) · [Start at login](#start-at-login) · [Standalone rule](rules/RightCtrlHints.standalone.json) · [License](LICENSE)
 
 **Use a Windows keyboard on your Mac? Hold Right Ctrl to see your Mac shortcuts.**
 
@@ -38,52 +38,55 @@ Hold **Right Ctrl** and press one key below.
 
 ## Setup
 
-Install [Karabiner-Elements](https://karabiner-elements.pqrs.org/), complete its permission setup and turn on **Devices → Modify events** for your external keyboard. **Enable one mode at a time.** To switch, replace the existing rule instead of adding a second one.
+Download **`RightCtrlHints.dmg`** and **`RightCtrlHints.dmg.sha256`** from the same [GitHub release](https://github.com/carter-ya/RightCtrlHints/releases). [Check the download](#check-the-download) before installing. Requires macOS 14 or later on Apple silicon or Intel.
 
-### A. Shortcuts only
+**One rule handles Right Ctrl + F1–F12 and optional Command/Option swaps on selected keyboards.** No compiler, manual device IDs or JSON editing required.
 
-1. Open [RightCtrlHints.standalone.json](rules/RightCtrlHints.standalone.json) and copy the entire JSON. If you already have the repository, run `pbcopy < rules/RightCtrlHints.standalone.json` or `make copy-standalone` from its root.
-2. In Karabiner-Elements, go to **Complex Modifications → Add your own rule**, replace the sample JSON, review and save. Keep it above overlapping rules.
-3. Press **Right Ctrl + F11** to lower the volume. You're done. Holding Right Ctrl alone does nothing extra.
+1. Install [Karabiner-Elements](https://karabiner-elements.pqrs.org/) 16 or later, complete the permission prompts and turn on **Devices → Modify events** for your external keyboards.
+2. Open the DMG, drag **RightCtrlHints** to **Applications**, then launch the installed copy. Quit any older copy first. If macOS cannot verify the developer, see [First launch](#first-launch). **Shortcuts & Keyboards** opens on first launch. Reopen it from the keyboard icon in the menu bar.
+3. Choose **Shortcuts with panel** or **Shortcuts only**. Check any keyboards that should swap Command and Option. Click **Save Preset and Open Karabiner**.
+4. In **Complex Modifications → Add predefined rule**, find **RightCtrlHints** and enable the rule. Test **Right Ctrl + F11** to lower the volume. With the panel enabled, hold Right Ctrl for half a second to see the shortcuts.
 
-This file works across accounts. It contains only the 12 mappings and sends no notifications or shell commands. You can skip all remaining installation steps.
+**When updating**, save the preset, remove previous RightCtrlHints shortcut and swap rules from Complex Modifications, then enable the new preset. Active copies do not update automatically. RightCtrlHints writes only `RightCtrlHints.generated.json` in the [preset directory](https://karabiner-elements.pqrs.org/docs/json/location/) and leaves the active profile untouched. In shortcuts-only mode you can quit the app after enabling the rule.
 
-### B. Shortcuts with the panel
+### Check the download
 
-Use macOS 14 or later and Karabiner-Elements 16.0.0 or later. The panel rule uses `send_user_command`, [introduced in 16.0.0](https://karabiner-elements.pqrs.org/docs/releasenotes/#karabiner-elements-1600). To build the app, install Xcode or its Command Line Tools with Swift 5.9 or later. The build targets your Mac's architecture.
-
-For native Liquid Glass, build with Xcode 26 or later (or the corresponding Command Line Tools) and run on macOS 26 or later. Older systems and builds use a rounded frosted background. Both styles share the same shortcuts and highlighting.
-
-#### 1. Build the app and copy the panel rule
-
-Run these commands as your regular macOS user. If you already have the repository, run just the last two commands from its root.
+Keep both files under their original names in Downloads. In Terminal, run
 
 ~~~sh
-git clone https://github.com/carter-ya/RightCtrlHints.git
-cd RightCtrlHints
-make test
-make copy-rule
+cd ~/Downloads && shasum -a 256 -c RightCtrlHints.dmg.sha256
 ~~~
 
-The last command replaces your clipboard with a rule for the current account. The build leaves your Karabiner settings unchanged.
+Expect `RightCtrlHints.dmg: OK`. The checksum checks that the file matches the published build. If it fails, stop and download both files again from the same official release.
 
-#### 2. Enable the shortcuts
+### First launch
 
-In Karabiner-Elements, go to **Complex Modifications → Add your own rule**, replace the sample JSON with the clipboard contents, review and save. If updating, edit the existing rule. Keep it above overlapping rules.
+The DMG is unsigned. The app has an ad hoc signature and has not been notarized by Apple. If macOS cannot verify the developer, check that you downloaded the app from this project's GitHub Releases and that the checksum matches. If you trust the app, follow [Apple's instructions](https://support.apple.com/en-us/102445). Go to **System Settings → Privacy & Security**, find **RightCtrlHints**, click **Open Anyway**, then confirm **Open**.
 
-#### 3. Start the panel
+![Installation diagram. Drag RightCtrlHints to Applications. If the developer cannot be verified, confirm the source and checksum before using Open Anyway in Privacy and Security.](docs/install-en.svg)
 
-Copy `build/RightCtrlHints.app` to Applications and open the installed copy. The locally signed app runs without a Dock icon. Hold Right Ctrl to check the panel.
+Stop if macOS warns that the app is damaged, contains malware or will damage your Mac. Leave system security checks and download quarantine attributes in place.
+
+### A. Shortcuts without installing the app
+
+With just Karabiner-Elements, copy [RightCtrlHints.standalone.json](rules/RightCtrlHints.standalone.json) into **Complex Modifications → Add your own rule** and save. It contains just the 12 shortcuts, without swaps or panel notifications. In a local checkout, `make copy-standalone` copies it for you.
+
+### B. Build from source
+
+Install Xcode or Command Line Tools with Swift 5.9 or later. From the project root run
+
+~~~sh
+make test
+make app
+~~~
+
+Drag `build/RightCtrlHints.app` into Applications and follow the setup steps above. The panel requires [send_user_command in Karabiner 16](https://karabiner-elements.pqrs.org/docs/releasenotes/#karabiner-elements-1600). Native Liquid Glass requires Xcode 26 or later and macOS 26 or later. Older versions use frosted glass.
+
+[GitHub Actions](https://github.com/carter-ya/RightCtrlHints/actions/workflows/check.yml) builds the universal installer on a GitHub-hosted macOS runner. Manual runs and pushes to `release/` branches produce a `RightCtrlHints-universal` test artifact. Push a version tag matching `Info.plist` (for example, `v1.4`) to publish. CI verifies both architectures, signatures and disk image, then a separate job rechecks SHA-256 and publishes those exact files to GitHub Releases.
 
 ## Start at login
 
-**Optional for the panel (B).** If you use the standalone rule (A), skip this step. Karabiner-Elements handles the shortcuts on its own.
-
-1. Open **Apple menu → System Settings → General → Login Items & Extensions**. On some macOS versions, the last item is called **Login Items**.
-2. Under **Open at Login**, click **+**. Select `RightCtrlHints.app` in **Applications** and click **Add**. Use the installed copy so rebuilding or cleaning the project's `build/` folder won't affect startup.
-3. The next time you log in, hold **Right Ctrl** on an external keyboard for **0.5 seconds**. The panel should appear without opening the app manually.
-
-To turn off automatic startup, select **RightCtrlHints** in the same list and click **−**. This leaves your Karabiner rule enabled. See [Apple's login items guide](https://support.apple.com/guide/mac-help/mh15189/mac).
+In **Shortcuts & Keyboards**, check **Start RightCtrlHints at login** for the panel. Uncheck it to turn it off. If macOS requests approval, open **System Settings → General → Login Items & Extensions**. You can also [add the app manually](https://support.apple.com/guide/mac-help/mh15189/mac). Shortcuts-only mode needs no login item.
 
 ## Panel rule files
 
@@ -94,7 +97,7 @@ To turn off automatic startup, select **RightCtrlHints** in the same list and cl
 | `build/rule.json` | Run `make rule` to generate it, then paste its contents into **Add your own rule**. `make copy-rule` also copies it for you. |
 | `build/RightCtrlHints.json` | The same rule wrapped in a Karabiner asset file for distribution to that account. |
 
-If you already have the app, run this from the repository root to prepare the panel rule without rebuilding. Then follow step B2.
+If you already have the app, run this from the repository root to prepare the panel rule without rebuilding. Paste it into **Add your own rule** and save.
 
 ~~~sh
 sed "s/__UID__/$(id -u)/g" rules/RightCtrlHints.template.json | pbcopy
@@ -102,22 +105,30 @@ sed "s/__UID__/$(id -u)/g" rules/RightCtrlHints.template.json | pbcopy
 
 ## Optional Command and Option swap
 
-By default both modifiers keep their normal positions. To swap Command and Option on a specific keyboard model, find its **decimal** vendor and product IDs in Karabiner-EventViewer. To generate a custom rule, build the app once with `make app` and pass those IDs in that order. The numbers below are examples.
+Open **Shortcuts & Keyboards** from the keyboard icon in the menu bar, select keyboards by name, then save and enable the combined rule as described in [Setup](#setup). To undo swaps, uncheck all keyboards and replace the active rule. Previously selected offline keyboards remain listed by ID. Some mouse receivers also report keyboard functionality.
+
+Shortcuts apply to all external keyboards. Swaps apply to selected [vendor and product ID pairs](https://karabiner-elements.pqrs.org/docs/json/complex-modifications-manipulator-definition/conditions/device/#multiple-identifiers), including other keyboards with the same pair. The left-side swap works with additional modifiers held. The right-side swap applies without additional modifiers.
+
+To keep an existing shortcut rule, use **Copy Separate Swap Rule** or `make swap`, then paste it into **Add your own rule**. Avoid enabling a separate swap alongside a combined rule with swaps.
+
+**Optional CLI workflow.** To combine swaps and shortcuts in one rule, repeat `--swap VENDOR_ID PRODUCT_ID`. Replace the example numbers with decimal IDs from the list. For shortcuts only, add `--standalone` after `--rule`.
 
 ~~~sh
-build/RightCtrlHints.app/Contents/MacOS/RightCtrlHints --rule --swap 1234 5678 > build/custom.json
-pbcopy < build/custom.json
+make app
+bin=build/RightCtrlHints.app/Contents/MacOS/RightCtrlHints
+"$bin" --list-keyboards
+"$bin" --rule --swap 1234 5678 --swap 4321 8765 > build/custom.json && pbcopy < build/custom.json
 ~~~
 
-For standalone mode, insert `--standalone` before `--swap`. This produces a custom rule that works without the app. Paste it into the existing rule. The four extra mappings affect all external keyboards with that exact ID pair. The left-side swap also applies with other modifiers held. The right-side swap applies without additional modifiers. To undo the swap, restore the original rule from A or B.
+Use the combined rule to replace the original shortcut rule.
 
 ## Troubleshooting and removal
 
-- **No panel** — Confirm you installed the panel rule from B. Open the app again for a three-second preview. Check that just one copy is running and that the rule was generated under the current account.
+- **No panel** — Confirm you enabled the rule with the panel. Open the app again for a three-second preview. Check that just one copy is running and that the rule was generated under the current account.
 - **Unexpected media actions** — Check for `right_control` and standard `f1`–`f12` events in Karabiner-EventViewer. Some keyboards need Fn Lock or a firmware mode change.
 - **A tile lights up but the action has no effect** — The tile confirms the key event. Dictation needs to be enabled in macOS. Brightness depends on the display, and playback commands depend on the media app.
 - **Multiple keyboards** — The panel shares one set of pressed keys. Unplugging an external keyboard resets it.
-- **Uninstall** — Remove the rule in Karabiner, remove the login item, quit RightCtrlHints in Activity Monitor and delete the app. Quitting the panel alone leaves the Karabiner mappings active.
+- **Uninstall** — Remove the rule in Karabiner, delete `~/.config/karabiner/assets/complex_modifications/RightCtrlHints.generated.json` if present, remove the login item, quit RightCtrlHints from its keyboard menu in the menu bar and delete the app. Quitting the panel alone leaves the Karabiner mappings active.
 
 ## Development and privacy
 
@@ -132,7 +143,7 @@ sed "s|/user/$(id -u)/|/user/__UID__/|g" build/rule.json > rules/RightCtrlHints.
 cp build/standalone.json rules/RightCtrlHints.standalone.json
 ~~~
 
-Run `make test` for the build, state transitions, device matching and JSON checks. It checks language selection and label widths, compares both rules with their checked-in versions and normalizes the panel account ID to `__UID__` for comparison. The Karabiner CLI validates both assets when installed at its standard path. Run `make test-ui` in a logged-in desktop session to exercise the panel and socket recovery. This test uses an isolated socket and sends no media actions.
+Run `make test` for the build, state transitions, device matching and JSON checks. It checks language selection and label widths, compares both rules with their checked-in versions and normalizes the panel account ID to `__UID__` for comparison. The Karabiner CLI validates the panel, standalone and multi-keyboard assets when installed at its standard path. Run `make test-ui` in a logged-in desktop session to exercise the panel and socket recovery. This test uses an isolated socket and sends no media actions.
 
 ## License
 

@@ -7,6 +7,8 @@ func check(_ ok: Bool, _ description: String) {
 }
 func testLogic() {
   testRules()
+  testKeyboards()
+  try! testPresets()
   testPanelText()
   let keyboard: [String: Any] = ["PrimaryUsagePage": 1, "PrimaryUsage": 6]
   let matches = DisconnectWatch.isExternalKeyboard
@@ -133,6 +135,7 @@ final class DesktopTests {
   }
   func start() {
     testLogic()
+    testSwapPicker()
     for (symbol, _) in hints {
       check(NSImage(systemSymbolName: symbol, accessibilityDescription: nil) != nil, symbol)
     }
@@ -310,8 +313,122 @@ func testRules() {
     ["--asset", "--standalone", "--swap", "1234"], ["--rule", "--unknown"],
     ["--asset", "--swap"], ["--rule", "--swap", "0", "1"], ["--rule", "--swap", "2", "65536"],
     ["--rule", "--swap", "-1", "abc"],
+    ["--rule"] + swap + ["--swap", "42"],
+    ["--rule"] + swap + ["--swap", "0", "42"],
   ] {
     check((try? Karabiner.export(invalid)) == nil, "invalid swap parameters")
   }
   print("PASS panel and standalone rules, external scope, actions, payloads and optional swaps")
+}
+
+func testKeyboards() {
+  let data = Data("""
+    [
+      {"product":"Beta","transport":"USB","device_identifiers":{"is_keyboard":true,"vendor_id":123,"product_id":456}},
+      {"product":"Beta","device_identifiers":{"is_keyboard":true,"vendor_id":123,"product_id":456}},
+      {"product":"Alpha","device_identifiers":{"is_keyboard":true,"is_pointing_device":true,"vendor_id":12,"product_id":34}},
+      {"is_built_in_keyboard":true,"device_identifiers":{"is_keyboard":true,"vendor_id":1,"product_id":1}},
+      {"device_identifiers":{"is_virtual_device":true,"is_keyboard":true,"vendor_id":1,"product_id":2}},
+      {"device_identifiers":{"is_pointing_device":true,"vendor_id":1,"product_id":3}},
+      {"device_identifiers":{"is_keyboard":true,"vendor_id":1}},
+      {"device_identifiers":{"is_keyboard":true,"vendor_id":0,"product_id":4}},
+      {"device_identifiers":{"is_keyboard":true,"vendor_id":1,"product_id":65536}}
+    ]
+    """.utf8)
+  let keyboards = try! Keyboard.parse(data)
+  check(keyboards.map(\.name) == ["Alpha", "Beta"], "only unique external keyboard models")
+  check(keyboards.last?.transport == "USB", "transport label")
+  check((try? Keyboard.parse(Data("{}".utf8))) == nil, "unexpected device list")
+  check((try? Karabiner.swapRule([])) == nil, "empty selection cannot create a swap")
+  let devices = keyboards.map(\.device)
+  let rule = try! Karabiner.swapRule(devices)
+  typealias Object = Karabiner.Object
+  let swap = try! JSONSerialization.jsonObject(with: rule) as! Object
+  let mappings = swap["manipulators"] as! [Object]
+  check(mappings.count == 4, "swap-only rule")
+  for mapping in mappings {
+    let conditions = mapping["conditions"] as! [Object]
+    let ids = conditions.first?["identifiers"] as! NSArray
+    let expected: [Object] = [
+      ["vendor_id": 12, "product_id": 34, "is_keyboard": true, "is_built_in_keyboard": false],
+      ["vendor_id": 123, "product_id": 456, "is_keyboard": true, "is_built_in_keyboard": false],
+    ]
+    check(conditions.count == 1 && conditions[0]["type"] as? String == "device_if"
+      && ids.isEqual(to: expected), "all selected models share one condition")
+    let from = mapping["from"] as! Object
+    let left = (from["key_code"] as! String).hasPrefix("left_")
+    check((from["modifiers"] != nil) == left, "preserve modifier matching")
+  }
+  for mode in [[], ["--standalone"]] {
+    let args = ["--asset"] + mode + ["--swap", "12", "34", "--swap", "123", "456", "--swap", "12", "34"]
+    let asset = try! JSONSerialization.jsonObject(with: Karabiner.export(args)) as! Object
+    let combined = (asset["rules"] as! [Object])[0]["manipulators"] as! [Object]
+    check(combined.count == (mode.isEmpty ? 17 : 16)
+      && (mappings as NSArray).isEqual(to: Array(combined.suffix(4))), "repeatable --swap")
+  }
+  print("PASS keyboard discovery, deduplication and multi-model swap rules")
+}
+
+func testSwapPicker() {
+  let picker = SwapPicker()
+  let keyboards = (1...3).map {
+    Keyboard(device: .init(vendor: 1, product: UInt16($0)), name: "Keyboard \($0)", transport: "USB")
+  }
+  func buttons(_ view: NSView) -> [NSButton] {
+    if let button = view as? NSButton { return [button] }
+    return view.subviews.flatMap(buttons)
+  }
+  for cancel in [true, false] {
+    RunLoop.current.perform(inModes: [.modalPanel]) {
+      let all = buttons(NSApp.modalWindow!.contentView!)
+      let boxes = all.filter { $0.title.hasPrefix("Keyboard ") }.sorted { $0.title < $1.title }
+      let copy = all.first { $0.title == (SwapPicker.chinese ? "复制互换规则" : "Copy Swap Rule") }!
+      check(boxes.count == 3 && !copy.isEnabled, "no default selection")
+      boxes[0].performClick(nil)
+      boxes[2].performClick(nil)
+      check(copy.isEnabled, "enable copy after selection")
+      if cancel {
+        NSApp.stopModal(withCode: .alertSecondButtonReturn)
+      } else {
+        copy.performClick(nil)
+      }
+    }
+    let selection = picker.choose(keyboards)
+    check(selection == (cancel ? nil : [keyboards[0].device, keyboards[2].device]), "picker selection")
+  }
+  print("PASS picker multi-selection and cancellation")
+}
+
+func testPresets() throws {
+  let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+  let file = directory.appendingPathComponent("assets/complex_modifications/RightCtrlHints.generated.json")
+  defer { try? FileManager.default.removeItem(at: directory) }
+  let devices = [Karabiner.Device(vendor: 12, product: 34), .init(vendor: 123, product: 456)]
+  for standalone in [false, true] {
+    for count in 0...2 {
+      let preset = Preset(standalone: standalone, swaps: Array(devices.prefix(count)))
+      try preset.save(to: file)
+      try preset.save(to: file)
+      let restored = try Preset.read(from: file)
+      check(restored == preset, "preserve previous model selection")
+      let data = try Data(contentsOf: file)
+      let asset = try JSONSerialization.jsonObject(with: data) as! Karabiner.Object
+      let rules = asset["rules"] as! [Karabiner.Object]
+      let mappings = rules.first!["manipulators"] as! [Karabiner.Object]
+      check(rules.count == 1 && mappings.count == (standalone ? 12 : 13) + (count > 0 ? 4 : 0),
+        "exactly one combined rule")
+      var args = standalone ? ["--asset", "--standalone"] : ["--asset"]
+      if count > 0 { args += ["--swap", "12", "34"] }
+      if count > 1 { args += ["--swap", "123", "456"] }
+      check(data == (try Karabiner.export(args)), "preset matches CLI")
+    }
+  }
+  let online = Keyboard(device: devices[1], name: "Keyboard", transport: "USB")
+  let choices = Preset(swaps: devices).choices(connected: [online], offline: "Offline")
+  check(choices.map(\.device) == devices.reversed(), "preserve offline selections without duplicates")
+  let foreign = Data(#"{"title":"My custom rules","rules":[]}"#.utf8)
+  try foreign.write(to: file)
+  check((try? Preset().save(to: file)) == nil, "reject custom preset")
+  check(try Data(contentsOf: file) == foreign, "custom file unchanged")
+  print("PASS combined presets, both modes, reconnects, updates and file protection")
 }

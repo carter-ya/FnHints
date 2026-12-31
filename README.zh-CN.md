@@ -1,6 +1,6 @@
 # RightCtrlHints
 
-[English](README.md) · [安装方法](#安装方法) · [开机自启](#开机自启) · [独立规则](rules/RightCtrlHints.standalone.json) · [许可证](LICENSE)
+[English](README.md) · [下载 DMG](https://github.com/carter-ya/RightCtrlHints/releases/latest/download/RightCtrlHints.dmg) · [安装方法](#安装方法) · [互换 Command 和 Option](#可选的-command-和-option-互换) · [开机自启](#开机自启) · [独立规则](rules/RightCtrlHints.standalone.json) · [许可证](LICENSE)
 
 **用 Windows 键盘接 Mac，想调音量却不知道该按哪个键？长按右 Ctrl，就能看到整排快捷键。**
 
@@ -42,52 +42,55 @@
 
 ## 安装方法
 
-安装 [Karabiner-Elements](https://karabiner-elements.pqrs.org/)，按提示完成授权，并在「设备」中为外接键盘开启「修改事件」。**两种规则只启用一种。** 切换时直接替换原规则，避免重复映射。
+从 [GitHub Releases](https://github.com/carter-ya/RightCtrlHints/releases) 下载同一版本的 **`RightCtrlHints.dmg`** 和 **`RightCtrlHints.dmg.sha256`**。[核对校验值](#核对下载文件)后再安装。支持 macOS 14 或更高版本的 Apple 芯片和 Intel Mac。
 
-### A. 只用快捷键
+**一条规则即可同时启用右 Ctrl + F1～F12 和选定键盘的 Command/Option 互换。** 无需编译、查编号或编辑 JSON。
 
-1. 打开 [RightCtrlHints.standalone.json](rules/RightCtrlHints.standalone.json)，复制完整的 JSON。如果已有项目，也可在项目根目录运行 `pbcopy < rules/RightCtrlHints.standalone.json` 或 `make copy-standalone`。
-2. 在 Karabiner-Elements 中进入「复杂修改 → 添加自定义规则」，全选示例内容，粘贴刚才复制的 JSON，检查后保存。将它排在有冲突的规则前面。
-3. 按 **右 Ctrl + F11** 测试降低音量。到这里就完成了。单独长按右 Ctrl 不会弹窗。
+1. 安装 [Karabiner-Elements](https://karabiner-elements.pqrs.org/) 16 或更高版本，按提示完成授权。在「设备」中为外接键盘打开「修改事件」。
+2. 打开 DMG，把 **RightCtrlHints** 拖进「应用程序」，再从「应用程序」打开。升级前先退出旧版。若提示无法验证开发者，见[首次打开](#首次打开)。首次启动会显示「快捷键与键盘设置」，以后可从菜单栏的键盘图标打开。
+3. 选择「快捷键和提示窗」或「仅快捷键」。需要互换 Command 和 Option 时，勾选一把或多把键盘。点 **「保存预设并打开 Karabiner」**。
+4. 在 Karabiner 中进入 **「复杂修改 → 添加预设规则」**，找到 **RightCtrlHints** 并启用这条规则。按 **右 Ctrl + F11** 测试音量，提示窗模式下长按右 Ctrl 半秒还会显示快捷键。
 
-这份文件可以跨账户使用，只包含 12 个映射，不发送按键通知，也不执行 shell 命令。无需继续下面的安装步骤。
+**升级或修改选择**时，保存新预设后，先在「复杂修改」中移除旧的 RightCtrlHints 快捷键和单独互换规则，再添加新预设。已启用的副本不会自动更新。应用只写入[预设目录](https://karabiner-elements.pqrs.org/docs/json/location/)中的 `RightCtrlHints.generated.json`，不改写当前配置。仅快捷键模式保存并启用后即可退出应用。
 
-### B. 快捷键和提示窗
+### 核对下载文件
 
-需要 macOS 14 或更高版本，以及 Karabiner-Elements 16.0.0 或更高版本。提示窗规则依赖 [16.0.0 版新增的 `send_user_command`](https://karabiner-elements.pqrs.org/docs/releasenotes/#karabiner-elements-1600)。构建应用还需要带 Swift 5.9 或更高版本的 Xcode 或命令行工具。构建脚本默认使用本机架构。
-
-使用 Xcode 26 或更高版本（或对应的命令行工具）构建，并在 macOS 26 或更高版本上运行，即可使用原生 Liquid Glass 效果。较早的系统或工具链会使用圆角毛玻璃背景。两种外观的快捷键和高亮行为相同。
-
-#### 1. 构建应用并复制提示窗规则
-
-用日常登录的 macOS 账户打开终端，运行以下命令。如果已下载项目，在项目根目录执行最后两行即可。
+将两个文件保存在「下载」文件夹，保留原文件名。打开「终端」，运行以下命令。
 
 ~~~sh
-git clone https://github.com/carter-ya/RightCtrlHints.git
-cd RightCtrlHints
-make test
-make copy-rule
+cd ~/Downloads && shasum -a 256 -c RightCtrlHints.dmg.sha256
 ~~~
 
-最后一条命令会把适用于当前账户的规则复制到剪贴板，覆盖原有剪贴板内容。构建过程不会自动修改 Karabiner 设置。
+应看到 `RightCtrlHints.dmg: OK`。校验值能帮助检查文件是否与发布版本一致。若校验失败，请停止安装，重新从同一个官方发布页下载这两个文件。
 
-#### 2. 启用快捷键
+### 首次打开
 
-在 Karabiner-Elements 中进入「复杂修改 → 添加自定义规则」，全选示例内容，粘贴刚才复制的 JSON，检查后保存。已有同名规则时直接编辑原规则，并将它排在有冲突的规则前面。
+DMG 未签名，应用使用临时签名，未经 Apple 公证。如果首次打开时 macOS 提示无法验证开发者，请先确认下载来自本项目的 GitHub Releases，且校验通过。确认信任后，按 [Apple 的指引](https://support.apple.com/zh-cn/102445)打开「系统设置 → 隐私与安全性」，找到 **RightCtrlHints**，点「仍要打开」，再确认「打开」。
 
-#### 3. 启动提示窗
+![安装示意图。把应用拖到应用程序，若无法验证开发者，确认来源和校验值后可在隐私与安全性中选择仍要打开。](docs/install-zh-CN.svg)
 
-把 `build/RightCtrlHints.app` 复制到「应用程序」，然后打开安装好的副本。应用使用本地临时签名，运行时不显示 Dock 图标。长按右 Ctrl 即可检查提示窗。
+如果系统警告应用已损坏、含有恶意软件或将损坏电脑，请停止安装。无需关闭系统安全检查或清除下载隔离属性。
+
+### A. 只用快捷键，不安装应用
+
+只需 Karabiner-Elements。复制 [RightCtrlHints.standalone.json](rules/RightCtrlHints.standalone.json) 的完整内容，粘贴到「复杂修改 → 添加自定义规则」中并保存。这个文件只包含 12 个快捷键，不含互换或提示窗。已有项目时也可用 `make copy-standalone` 复制。
+
+### B. 从源码构建
+
+安装带 Swift 5.9 或更高版本的 Xcode 或命令行工具。在项目根目录运行以下命令。
+
+~~~sh
+make test
+make app
+~~~
+
+将 `build/RightCtrlHints.app` 拖到「应用程序」，然后按上面的步骤设置。提示窗依赖 [Karabiner 16 新增的 send_user_command](https://karabiner-elements.pqrs.org/docs/releasenotes/#karabiner-elements-1600)。使用 Xcode 26 或更高版本构建并在 macOS 26 或更高版本运行时显示原生 Liquid Glass，较早版本使用毛玻璃。
+
+正式安装包由 [GitHub Actions](https://github.com/carter-ya/RightCtrlHints/actions/workflows/check.yml) 的托管 macOS 环境编译。手动运行工作流或推送 `release/` 分支可生成 `RightCtrlHints-universal` 测试包。推送与 `Info.plist` 版本一致的标签（例如 `v1.4`）后，CI 会校验两种架构、签名和 DMG，并在独立任务中复核 SHA-256，随后将同一份 DMG 和校验文件发布到 GitHub Releases。
 
 ## 开机自启
 
-**使用提示窗（方式 B）时可选。** 添加登录项后，macOS 会在你登录账户时自动启动 RightCtrlHints。使用独立规则（方式 A）时，快捷键由 Karabiner-Elements 处理，可跳过这一步。
-
-1. 打开「苹果菜单 → 系统设置 → 通用 → 登录项与扩展」。部分 macOS 版本中，最后一项叫「登录项」。
-2. 在「登录时打开」列表下方点按 **＋**，选择「应用程序」中的 `RightCtrlHints.app`，再点按「添加」。请选择安装好的副本，以免清理项目的 `build/` 目录时影响自启。
-3. 下次登录后，无需手动打开应用，在外接键盘上按住 **右 Ctrl 0.5 秒**，确认提示窗出现。
-
-如需关闭自启，在同一列表中选中 **RightCtrlHints**，点按 **−** 即可。Karabiner 规则仍会生效。详见 [Apple 登录项设置指南](https://support.apple.com/zh-cn/guide/mac-help/mh15189/mac)。
+使用提示窗时，可以在「快捷键与键盘设置」中勾选「登录时启动 RightCtrlHints」，取消勾选即可关闭。若系统要求批准，打开「系统设置 → 通用 → 登录项与扩展」确认。也可以[手动添加登录项](https://support.apple.com/zh-cn/guide/mac-help/mh15189/mac)。仅快捷键模式无需自启。
 
 ## 提示窗规则文件
 
@@ -98,7 +101,7 @@ make copy-rule
 | `build/rule.json` | 运行 `make rule` 生成。将内容粘贴到「添加自定义规则」即可。用 `make copy-rule` 还会自动复制。 |
 | `build/RightCtrlHints.json` | 同一条规则的 Karabiner 规则包，适用于生成它的账户。 |
 
-如果已有应用，可在项目根目录执行下面的命令，直接填入账户编号并复制提示窗规则，再按方式 B 的第 2 步保存，无需重新编译。
+如果已有应用，可在项目根目录执行下面的命令，直接填入账户编号并复制提示窗规则，再粘贴到「添加自定义规则」中保存，无需重新编译。
 
 ~~~sh
 sed "s/__UID__/$(id -u)/g" rules/RightCtrlHints.template.json | pbcopy
@@ -106,22 +109,30 @@ sed "s/__UID__/$(id -u)/g" rules/RightCtrlHints.template.json | pbcopy
 
 ## 可选的 Command 和 Option 互换
 
-默认保留所有键盘的修饰键位置。若只想为某一款外接键盘互换 Command 和 Option，在 Karabiner-EventViewer 中查找十进制厂商编号和产品编号，按顺序替换下面的示例数字。生成自定义规则需要先用 `make app` 构建一次应用。
+在菜单栏的键盘图标 →「快捷键与键盘设置」中按名称多选，保存后按[安装步骤](#安装方法)启用合并规则。要保留右 Ctrl 快捷键并取消互换，取消所有勾选并重新保存、启用。拔掉的已选键盘仍会列出，可按编号取消。部分鼠标接收器也会报告键盘功能，请按名称确认。
+
+快捷键对所有外接键盘生效，互换只匹配选中的[厂商和产品编号组合](https://karabiner-elements.pqrs.org/docs/json/complex-modifications-manipulator-definition/conditions/device/#multiple-identifiers)，相同编号的键盘会一起生效。左侧互换允许同时按其他修饰键，右侧互换仅在没有其他修饰键时生效。
+
+若希望保留原快捷键规则，可用菜单中的「单独复制互换规则」或 `make swap`，将复制的内容粘贴到 Karabiner 的「添加自定义规则」中。请勿与已有互换的合并规则同时启用。
+
+**命令行可选。** 若要把互换和快捷键合并在同一条规则中，可重复传入 `--swap 厂商编号 产品编号`。用列表中的十进制编号替换示例数字。仅快捷键模式在 `--rule` 后加 `--standalone`。
 
 ~~~sh
-build/RightCtrlHints.app/Contents/MacOS/RightCtrlHints --rule --swap 1234 5678 > build/custom.json
-pbcopy < build/custom.json
+make app
+bin=build/RightCtrlHints.app/Contents/MacOS/RightCtrlHints
+"$bin" --list-keyboards
+"$bin" --rule --swap 1234 5678 --swap 4321 8765 > build/custom.json && pbcopy < build/custom.json
 ~~~
 
-使用独立模式时，在 `--swap` 前加上 `--standalone`，生成后即可脱离应用使用。粘贴到原规则中保存。新增的 4 个映射只对两个编号均匹配的外接键盘生效。同型号且编号相同的键盘会一起生效。左侧互换允许同时按其他修饰键，右侧互换仅在没有其他修饰键时生效。要取消互换，恢复方式 A 或 B 的原始规则即可。
+将生成的内容粘贴到原快捷键规则中并保存。
 
 ## 排查与卸载
 
-- **没有提示窗**。确认已启用方式 B 的提示窗规则。再次打开运行中的应用，可预览 3 秒。检查是否只运行了一份应用，以及规则是否由当前账户生成。
+- **没有提示窗**。确认已启用「快捷键和提示窗」规则。再次打开运行中的应用，可预览 3 秒。检查是否只运行了一份应用，以及规则是否由当前账户生成。
 - **触发了其他媒体功能**。用 Karabiner-EventViewer 确认键盘发出 `right_control` 和标准的 `f1`～`f12`。部分键盘需切换 Fn Lock 或固件模式。
 - **有高亮但没效果**。高亮表示收到了按键事件。听写需要在系统设置中开启，亮度调整取决于显示器，媒体控制取决于播放软件。
 - **同时使用多把键盘**。所有外接键盘共享一组按键状态，断开其中一把会重置提示窗。
-- **卸载**。在 Karabiner 中删除规则，移除登录项，在活动监视器中退出 RightCtrlHints，最后删除应用。仅退出提示窗程序时，Karabiner 的键位映射仍然生效。
+- **卸载**。在 Karabiner 中删除规则，按需删除 `~/.config/karabiner/assets/complex_modifications/RightCtrlHints.generated.json`，移除登录项，从菜单栏的键盘图标退出 RightCtrlHints，最后删除应用。仅退出提示窗程序时，Karabiner 的键位映射仍然生效。
 
 ## 开发与隐私
 
@@ -136,7 +147,7 @@ sed "s|/user/$(id -u)/|/user/__UID__/|g" build/rule.json > rules/RightCtrlHints.
 cp build/standalone.json rules/RightCtrlHints.standalone.json
 ~~~
 
-运行 `make test` 可检查构建、按键状态、设备匹配和 JSON。测试还会检查语言选择和标签宽度，并比对两份规则文件。比对前会把提示窗规则中的账户编号替换为 `__UID__`。若 Karabiner 命令行工具位于标准路径，还会校验两份规则包。登录图形桌面后可运行 `make test-ui`，通过独立套接字测试提示窗与通信恢复，不触发真实媒体操作。
+运行 `make test` 可检查构建、按键状态、设备匹配和 JSON。测试还会检查语言选择和标签宽度，并比对两份规则文件。比对前会把提示窗规则中的账户编号替换为 `__UID__`。若 Karabiner 命令行工具位于标准路径，还会校验提示窗、独立和多键盘规则包。登录图形桌面后可运行 `make test-ui`，通过独立套接字测试提示窗与通信恢复，不触发真实媒体操作。
 
 ## 许可证
 

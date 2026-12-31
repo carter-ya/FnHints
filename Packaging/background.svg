@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
+  <defs>
+    <linearGradient id="sky" x2="0.85" y2="1">
+      <stop stop-color="#e6f6ff"/>
+      <stop offset=".5" stop-color="#fafcff"/>
+      <stop offset="1" stop-color="#dce8ff"/>
+    </linearGradient>
+    <linearGradient id="arrow">
+      <stop stop-color="#78bcff"/>
+      <stop offset="1" stop-color="#2354df"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#sky)"/>
+  <g text-anchor="middle" font-family="Helvetica Neue, Helvetica, sans-serif">
+    <text x="320" y="61" fill="#16265b" font-weight="bold" font-size="26">RightCtrlHints</text>
+    <text x="320" y="306" fill="#394e81" font-size="15">Drag RightCtrlHints to Applications</text>
+  </g>
+  <path d="M277 168H360M338 146L360 168L338 190" fill="none" stroke="url(#arrow)"
+    stroke-linecap="round" stroke-linejoin="round" stroke-width="8"/>
+</svg>
