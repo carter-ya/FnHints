@@ -41,38 +41,79 @@ enum Karabiner {
     [["type": "device_if", "identifiers": devices]]
   }
 
-  private static func rule(standalone: Bool, swaps: [Device]) -> Object {
+  private static func rule(standalone: Bool, swaps: [Device], trigger: Trigger) -> Object {
     func notice(_ key: Int, _ down: Bool) -> Object {
-      let payload: Object = ["key": key, "down": down]
+      var payload: Object = ["key": key, "down": down]
+      // Identify the live rule even when the saved preset has since changed.
+      if key == 0 && down && trigger != .rightCtrl { payload["trigger"] = trigger.rawValue }
       return ["send_user_command": ["endpoint": Bridge.path, "payload": payload] as Object]
     }
-    // Only the panel needs a notification for Right Control itself.
-    let first = standalone ? 1 : 0
-    var mappings: [Object] = (first...Shortcut.all.count).map { key in
-      let name = key == 0 ? "right_control" : "f\(key)"
-      let modifiers = key == 0 ? ["optional": ["any"]] : ["mandatory": ["right_control"]]
-      let from: Object = ["key_code": name, "modifiers": modifiers]
-      let action = key == 0 ? ["key_code": name] : Shortcut.all[key - 1].action
-      var mapping: Object = [
-        "type": "basic", "conditions": condition([external]), "from": from, "to": [action],
-      ]
-      if !standalone {
-        // Karabiner repeats only the last output. Keep the real action last.
-        mapping["to"] = [notice(key, true), action]
-        mapping["to_after_key_up"] = [notice(key, false)]
+
+    let alternate = swaps.isEmpty ? nil : trigger.swapped
+    let layer = "rightctrlhints_" + trigger.rawValue
+    let needsLayer = trigger == .menu || alternate != nil
+    var mappings: [Object] = []
+    let selectedDevices = swapConditions(swaps)
+    if !standalone || needsLayer {
+      let from: Object = ["key_code": trigger.rawValue, "modifiers": ["optional": ["any"]]]
+      func addTrigger(_ output: Trigger, conditions: [Object]) {
+        var actions: [Object] = standalone ? [] : [notice(0, true)]
+        if needsLayer {
+          actions.append([
+            "set_variable": ["name": layer, "value": true, "key_up_value": false] as Object
+          ])
+        }
+        var mapping: Object = ["type": "basic", "conditions": conditions, "from": from]
+        if trigger == .menu {
+          mapping["to_if_alone"] = [["key_code": trigger.rawValue]]
+          mapping["parameters"] = [
+            "basic.to_if_alone_timeout_milliseconds": Int(HintState.delay * 1000)
+          ]
+        } else {
+          actions.append(["key_code": output.rawValue])
+        }
+        mapping["to"] = actions
+        if !standalone { mapping["to_after_key_up"] = [notice(0, false)] }
+        mappings.append(mapping)
       }
-      return mapping
+      // Karabiner uses the first matching manipulator. Combine the swap and
+      // notification on this physical key before the external-keyboard fallback.
+      if let alternate { addTrigger(alternate, conditions: selectedDevices) }
+      addTrigger(trigger, conditions: condition([external]))
     }
-    var description = "RightCtrlHints · Right Control + F1–F12 on external keyboards"
+
+    var conditions = condition([external])
+    if needsLayer {
+      conditions.append(["type": "variable_if", "name": layer, "value": true])
+    }
+    // Swapped and unswapped devices emit different modifiers. Only a press
+    // of the chosen physical cap sets the variable, never its swap partner.
+    for modifier in [trigger, alternate].compactMap({ $0 }) {
+      for (i, shortcut) in Shortcut.all.enumerated() {
+        let key = i + 1
+        var from: Object = ["key_code": "f\(key)"]
+        if modifier != .menu { from["modifiers"] = ["mandatory": [modifier.rawValue]] }
+        var mapping: Object = [
+          "type": "basic", "conditions": conditions, "from": from, "to": [shortcut.action],
+        ]
+        if !standalone {
+          mapping["to"] = [notice(key, true), shortcut.action]
+          mapping["to_after_key_up"] = [notice(key, false)]
+        }
+        mappings.append(mapping)
+      }
+    }
+    let label = trigger == .rightCtrl ? "Right Control" : trigger.english
+    var description = "RightCtrlHints · \(label) + F1–F12 on external keyboards"
     if standalone { description += " (no panel)" }
     if !swaps.isEmpty {
       description += " + device-specific Command/Option swap"
-      mappings += swapMappings(swaps)
+      mappings += swapMappings(selectedDevices, excluding: trigger)
     }
     return ["description": description, "manipulators": mappings]
   }
 
-  private static func swapMappings(_ swaps: [Device]) -> [Object] {
+  private static func swapConditions(_ swaps: [Device]) -> [Object] {
     // Karabiner matches any entry in a single device_if condition.
     var seen = Set<Device>()
     let devices = swaps.filter { seen.insert($0).inserted }.map { swap in
@@ -81,16 +122,21 @@ enum Karabiner {
       device["product_id"] = Int(swap.product)
       return device
     }
+    return condition(devices)
+  }
+
+  private static func swapMappings(_ conditions: [Object], excluding trigger: Trigger? = nil)
+    -> [Object]
+  {
     var mappings: [Object] = []
-    for side in ["left", "right"] {
-      for (source, target) in [("command", "option"), ("option", "command")] {
-        var from: Object = ["key_code": "\(side)_\(source)"]
-        if side == "left" { from["modifiers"] = ["optional": ["any"]] }
-        mappings.append([
-          "type": "basic", "conditions": condition(devices), "from": from,
-          "to": [["key_code": "\(side)_\(target)"]],
-        ])
-      }
+    for key in [Trigger.leftWin, .leftAlt, .rightWin, .rightAlt] where key != trigger {
+      guard let target = key.swapped else { continue }
+      var from: Object = ["key_code": key.rawValue]
+      if key == .leftWin || key == .leftAlt { from["modifiers"] = ["optional": ["any"]] }
+      mappings.append([
+        "type": "basic", "conditions": conditions, "from": from,
+        "to": [["key_code": target.rawValue]],
+      ])
     }
     return mappings
   }
@@ -99,7 +145,7 @@ enum Karabiner {
     guard !swaps.isEmpty else { throw CocoaError(.validationMissingMandatoryProperty) }
     return try json([
       "description": "RightCtrlHints · Command ↔ Option",
-      "manipulators": swapMappings(swaps),
+      "manipulators": swapMappings(swapConditions(swaps)),
     ])
   }
 
@@ -108,12 +154,17 @@ enum Karabiner {
       withJSONObject: object, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes])
   }
 
-  static func asset(standalone: Bool, swaps: [Device]) throws -> Data {
-    try json(["title": "RightCtrlHints", "rules": [rule(standalone: standalone, swaps: swaps)]])
+  static func asset(standalone: Bool, swaps: [Device], trigger: Trigger = .rightCtrl) throws -> Data
+  {
+    try json([
+      "title": "RightCtrlHints",
+      "rules": [rule(standalone: standalone, swaps: swaps, trigger: trigger)],
+    ])
   }
 
   static func export(_ arguments: [String]) throws -> Data {
-    let usage = "Usage: RightCtrlHints --rule|--asset [--standalone] [--swap VENDOR_ID PRODUCT_ID]... (decimal IDs)"
+    let usage =
+      "Usage: RightCtrlHints --rule|--asset [--standalone] [--trigger KEY_CODE] [--swap VENDOR_ID PRODUCT_ID]... (decimal IDs)"
     let invalid = NSError(
       domain: "RightCtrlHints", code: 64, userInfo: [NSLocalizedDescriptionKey: usage])
     guard let format = arguments.first, ["--rule", "--asset"].contains(format) else {
@@ -122,14 +173,24 @@ enum Karabiner {
     let standalone = arguments.dropFirst().first == "--standalone"
     var options = arguments.dropFirst(standalone ? 2 : 1)
     var swaps: [Device] = []
+    var selected: Trigger?
     while let option = options.popFirst() {
+      if option == "--trigger" {
+        guard selected == nil, let name = options.popFirst(), let key = Trigger(rawValue: name)
+        else { throw invalid }
+        selected = key
+        continue
+      }
       guard option == "--swap", let v = options.popFirst(), let p = options.popFirst(),
         let vendor = UInt16(v), let product = UInt16(p),
         vendor > 0, product > 0
       else { throw invalid }
       swaps.append(Device(vendor: vendor, product: product))
     }
-    if format == "--asset" { return try asset(standalone: standalone, swaps: swaps) }
-    return try json(rule(standalone: standalone, swaps: swaps))
+    let trigger = selected ?? .rightCtrl
+    if format == "--asset" {
+      return try asset(standalone: standalone, swaps: swaps, trigger: trigger)
+    }
+    return try json(rule(standalone: standalone, swaps: swaps, trigger: trigger))
   }
 }

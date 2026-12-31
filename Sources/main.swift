@@ -103,7 +103,8 @@ final class Agent: NSObject, NSApplicationDelegate {
     render()
   }
   @objc func preview() {
-    state.preview(at: now)
+    let preset = try? Preset.read(from: Preset.file)
+    state.preview(at: now, trigger: preset?.trigger ?? .rightCtrl)
     render()
   }
   func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool
@@ -137,7 +138,7 @@ final class Agent: NSObject, NSApplicationDelegate {
     let frame = state.frame(at: now)
     schedule(frame.next)
     if frame.visible {
-      if !hud.isVisible { hud.present() }
+      if !hud.isVisible { hud.present(trigger: state.trigger) }
       hud.highlight(frame.lit)
     } else if hud.isVisible {
       hud.highlight([])
@@ -164,7 +165,7 @@ final class Agent: NSObject, NSApplicationDelegate {
     }
     exit(0)
   }
-  if let flag = arguments.first, ["--rule", "--asset", "--standalone", "--swap"].contains(flag) {
+  if let flag = arguments.first, ["--rule", "--asset", "--standalone", "--swap", "--trigger"].contains(flag) {
     var data: Data
     do {
       data = try Karabiner.export(arguments)

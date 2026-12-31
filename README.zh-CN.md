@@ -1,6 +1,6 @@
 # RightCtrlHints
 
-[English](README.md) · [下载 DMG](https://github.com/carter-ya/RightCtrlHints/releases/latest/download/RightCtrlHints.dmg) · [安装方法](#安装方法) · [互换 Command 和 Option](#可选的-command-和-option-互换) · [开机自启](#开机自启) · [独立规则](rules/RightCtrlHints.standalone.json) · [许可证](LICENSE)
+[English](README.md) · [下载 DMG](https://github.com/carter-ya/RightCtrlHints/releases/latest/download/RightCtrlHints.dmg) · [安装方法](#安装方法) · [选择触发键和布局](#选择触发键和布局) · [开机自启](#开机自启) · [独立规则](rules/RightCtrlHints.standalone.json) · [许可证](LICENSE)
 
 **用 Windows 键盘接 Mac，想调音量却不知道该按哪个键？长按右 Ctrl，就能看到整排快捷键。**
 
@@ -8,7 +8,7 @@
 
 ![提示窗效果示意图。按住右 Ctrl 并按下 F11 时，音量减按键高亮为蓝色。](docs/shortcuts-zh-CN.svg)
 
-**以调低音量为例**
+**以默认的右 Ctrl 调低音量为例**
 
 1. 按住 <kbd>右 Ctrl</kbd> **0.5 秒**，鼠标所在的屏幕底部会显示上图中的快捷键提示。
 2. 保持按住右 Ctrl，按一下 <kbd>F11</kbd>。音量降低，提示窗中的 F11 同时亮起蓝色。
@@ -23,13 +23,13 @@
 | [只用快捷键](rules/RightCtrlHints.standalone.json) | Karabiner-Elements | 直接使用全部 12 个快捷键，无提示窗，无需安装 RightCtrlHints、编译或填写账户编号。 |
 | [快捷键和提示窗](rules/RightCtrlHints.template.json) | Karabiner-Elements 和 RightCtrlHints.app | 相同的快捷键，另有长按提示和实时高亮。退出应用后快捷键仍然生效。 |
 
-两种规则都只匹配外接键盘。MacBook 内置键盘、左 Ctrl 和键盘自带的 Fn 组合保持原样。请在同一把外接键盘上操作，键盘需要能独立发送右 Ctrl 和标准 F1～F12 键码。
+两种规则都只匹配外接键盘。上面两个文件默认使用右 Ctrl。要换触发键，请用应用生成预设。请在同一把外接键盘上按触发键和功能键。
 
 提示窗按 macOS 的首选语言顺序匹配，支持简体中文、繁体中文、英语、日语、韩语、西班牙语、法语、德语、意大利语、葡萄牙语、俄语、阿拉伯语、印地语、印度尼西亚语、土耳其语和越南语。都不匹配时使用英语。修改语言偏好后请重启应用。
 
 ## 快捷键一览
 
-按住 **右 Ctrl**，再按下表中的任意一个功能键。
+按住所选触发键（默认 **右 Ctrl**），再按下表中的任意一个功能键。
 
 | 按键 | Mac 上的功能 | 按键 | Mac 上的功能 |
 | :---: | --- | :---: | --- |
@@ -44,12 +44,12 @@
 
 从 [GitHub Releases](https://github.com/carter-ya/RightCtrlHints/releases) 下载同一版本的 **`RightCtrlHints.dmg`** 和 **`RightCtrlHints.dmg.sha256`**。[核对校验值](#核对下载文件)后再安装。支持 macOS 14 或更高版本的 Apple 芯片和 Intel Mac。
 
-**一条规则即可同时启用右 Ctrl + F1～F12 和选定键盘的 Command/Option 互换。** 无需编译、查编号或编辑 JSON。
+**一条规则即可启用所选触发键 + F1～F12 和各型号的键盘布局。** 无需编译、查编号或编辑 JSON。
 
 1. 安装 [Karabiner-Elements](https://karabiner-elements.pqrs.org/) 16 或更高版本，按提示完成授权。在「设备」中为外接键盘打开「修改事件」。
 2. 打开 DMG，把 **RightCtrlHints** 拖进「应用程序」，再从「应用程序」打开。升级前先退出旧版。若提示无法验证开发者，见[首次打开](#首次打开)。首次启动会显示「快捷键与键盘设置」，以后可从菜单栏的键盘图标打开。
-3. 选择「快捷键和提示窗」或「仅快捷键」。需要互换 Command 和 Option 时，勾选一把或多把键盘。点 **「保存预设并打开 Karabiner」**。
-4. 在 Karabiner 中进入 **「复杂修改 → 添加预设规则」**，找到 **RightCtrlHints** 并启用这条规则。按 **右 Ctrl + F11** 测试音量，提示窗模式下长按右 Ctrl 半秒还会显示快捷键。
+3. 在「Windows 键盘」一行点选实体键帽，按需为各型号切换布局。取消勾选「长按 0.5 秒显示快捷键提示窗」可仅使用快捷键。点 **「保存预设并打开 Karabiner」**。
+4. 在 Karabiner 的「复杂修改 → 添加预设规则」中启用 **RightCtrlHints**。按 **触发键 + F11** 测试音量。启用提示窗时，长按触发键半秒即可查看快捷键。
 
 **升级或修改选择**时，保存新预设后，先在「复杂修改」中移除旧的 RightCtrlHints 快捷键和单独互换规则，再添加新预设。已启用的副本不会自动更新。应用只写入[预设目录](https://karabiner-elements.pqrs.org/docs/json/location/)中的 `RightCtrlHints.generated.json`，不改写当前配置。仅快捷键模式保存并启用后即可退出应用。
 
@@ -86,7 +86,7 @@ make app
 
 将 `build/RightCtrlHints.app` 拖到「应用程序」，然后按上面的步骤设置。提示窗依赖 [Karabiner 16 新增的 send_user_command](https://karabiner-elements.pqrs.org/docs/releasenotes/#karabiner-elements-1600)。使用 Xcode 26 或更高版本构建并在 macOS 26 或更高版本运行时显示原生 Liquid Glass，较早版本使用毛玻璃。
 
-正式安装包由 [GitHub Actions](https://github.com/carter-ya/RightCtrlHints/actions/workflows/check.yml) 的托管 macOS 环境编译。手动运行工作流或推送 `release/` 分支可生成 `RightCtrlHints-universal` 测试包。推送与 `Info.plist` 版本一致的标签（例如 `v1.4`）后，CI 会校验两种架构、签名和 DMG，并在独立任务中复核 SHA-256，随后将同一份 DMG 和校验文件发布到 GitHub Releases。
+正式安装包由 [GitHub Actions](https://github.com/carter-ya/RightCtrlHints/actions/workflows/check.yml) 的托管 macOS 环境编译。手动运行工作流或推送 `release/` 分支可生成 `RightCtrlHints-universal` 测试包。推送与 `Info.plist` 版本一致的标签（例如 `v1.5`）后，CI 会校验两种架构、签名和 DMG，并在独立任务中复核 SHA-256，随后将同一份 DMG 和校验文件发布到 GitHub Releases。
 
 ## 开机自启
 
@@ -107,21 +107,20 @@ make app
 sed "s/__UID__/$(id -u)/g" rules/RightCtrlHints.template.json | pbcopy
 ~~~
 
-## 可选的 Command 和 Option 互换
+## 选择触发键和布局
 
-在菜单栏的键盘图标 →「快捷键与键盘设置」中按名称多选，保存后按[安装步骤](#安装方法)启用合并规则。要保留右 Ctrl 快捷键并取消互换，取消所有勾选并重新保存、启用。拔掉的已选键盘仍会列出，可按编号取消。部分鼠标接收器也会报告键盘功能，请按名称确认。
+- **触发键**。点击左、右 Ctrl、Win、Alt 或 Menu、Fn。蓝色键帽是所有外接键盘共用的触发键，空格仅供对照。选 Menu 时，单独轻点（不到半秒）仍发送菜单键。选 Fn 时，先用 Karabiner-EventViewer 确认键盘能独立发送 Fn，组合时也能发送标准 F1～F12。部分键盘固件会自行处理 Fn。
+- **布局**。在「外接键盘」菜单中逐个选择型号。Windows 默认布局中 Win 是 ⌘，Alt 是 ⌥。Mac 布局将两者互换，让紧邻空格的 Alt 成为 ⌘。例如，选了右 Alt 后，两种布局都按实体右 Alt + F11 调低音量。键帽上的符号会随布局变化。
+- **设备范围**。布局按[厂商和产品编号组合](https://karabiner-elements.pqrs.org/docs/json/complex-modifications-manipulator-definition/conditions/device/#multiple-identifiers)保存。相同编号的键盘一起生效。选过 Mac 布局的离线键盘仍会列出，切回 Windows 默认即可取消。未连接键盘时可预览布局。「恢复默认」重置所有型号的布局、触发键和提示窗选项，保存并重新启用后生效。
+- **单独互换规则**。菜单中的「单独复制互换规则」和 `make swap` 适用于只需要互换的场景。使用 Win 或 Alt 触发快捷键时，请使用合并预设，移除旧的单独互换规则。
 
-快捷键对所有外接键盘生效，互换只匹配选中的[厂商和产品编号组合](https://karabiner-elements.pqrs.org/docs/json/complex-modifications-manipulator-definition/conditions/device/#multiple-identifiers)，相同编号的键盘会一起生效。左侧互换允许同时按其他修饰键，右侧互换仅在没有其他修饰键时生效。
-
-若希望保留原快捷键规则，可用菜单中的「单独复制互换规则」或 `make swap`，将复制的内容粘贴到 Karabiner 的「添加自定义规则」中。请勿与已有互换的合并规则同时启用。
-
-**命令行可选。** 若要把互换和快捷键合并在同一条规则中，可重复传入 `--swap 厂商编号 产品编号`。用列表中的十进制编号替换示例数字。仅快捷键模式在 `--rule` 后加 `--standalone`。
+**命令行可选。** `--trigger` 接受 `left_control`、`right_control`、`left_command`、`right_command`（Win）、`left_option`、`right_option`（Alt）、`application`（Menu）或 `fn`。若要把互换和快捷键合并在同一条规则中，可重复传入 `--swap 厂商编号 产品编号`。用列表中的十进制编号替换示例数字。仅快捷键模式在 `--rule` 后加 `--standalone`。
 
 ~~~sh
 make app
 bin=build/RightCtrlHints.app/Contents/MacOS/RightCtrlHints
 "$bin" --list-keyboards
-"$bin" --rule --swap 1234 5678 --swap 4321 8765 > build/custom.json && pbcopy < build/custom.json
+"$bin" --rule --trigger right_option --swap 1234 5678 --swap 4321 8765 > build/custom.json && pbcopy < build/custom.json
 ~~~
 
 将生成的内容粘贴到原快捷键规则中并保存。
@@ -129,14 +128,14 @@ bin=build/RightCtrlHints.app/Contents/MacOS/RightCtrlHints
 ## 排查与卸载
 
 - **没有提示窗**。确认已启用「快捷键和提示窗」规则。再次打开运行中的应用，可预览 3 秒。检查是否只运行了一份应用，以及规则是否由当前账户生成。
-- **触发了其他媒体功能**。用 Karabiner-EventViewer 确认键盘发出 `right_control` 和标准的 `f1`～`f12`。部分键盘需切换 Fn Lock 或固件模式。
+- **触发了其他媒体功能**。用 Karabiner-EventViewer 确认键盘发出所选触发键和标准的 `f1`～`f12`。部分键盘需切换 Fn Lock 或固件模式。
 - **有高亮但没效果**。高亮表示收到了按键事件。听写需要在系统设置中开启，亮度调整取决于显示器，媒体控制取决于播放软件。
 - **同时使用多把键盘**。所有外接键盘共享一组按键状态，断开其中一把会重置提示窗。
 - **卸载**。在 Karabiner 中删除规则，按需删除 `~/.config/karabiner/assets/complex_modifications/RightCtrlHints.generated.json`，移除登录项，从菜单栏的键盘图标退出 RightCtrlHints，最后删除应用。仅退出提示窗程序时，Karabiner 的键位映射仍然生效。
 
 ## 开发与隐私
 
-[Shortcuts.swift](Sources/Shortcuts.swift) 统一定义两种模式的动作和图标。[PanelText.swift](Sources/PanelText.swift) 提供各语言的窗口标题和 F1～F12 标签。在提示窗模式下，Karabiner 通过[本地 Unix 数据报套接字](https://karabiner-elements.pqrs.org/docs/json/complex-modifications-manipulator-definition/to/send-user-command/)发送按键编号和按下或松开状态。程序只接受 0～12 的编号，不采集输入文字，不申请输入监控权限，不发送统计数据，也不访问网络服务。Karabiner 自行管理所需权限。
+[Shortcuts.swift](Sources/Shortcuts.swift) 统一定义两种模式的动作和图标。[PanelText.swift](Sources/PanelText.swift) 提供各语言的窗口标题和 F1～F12 标签。在提示窗模式下，Karabiner 通过[本地 Unix 数据报套接字](https://karabiner-elements.pqrs.org/docs/json/complex-modifications-manipulator-definition/to/send-user-command/)发送按键编号和按下或松开状态，按下非默认触发键时还会发送其键码。程序只接受 0～12 的编号，不采集输入文字，不申请输入监控权限，不发送统计数据，也不访问网络服务。Karabiner 自行管理所需权限。
 
 [State.swift](Sources/State.swift) 控制 500 毫秒的显示延时和 110 毫秒的短按高亮。程序仅在需要更新显示时安排一次性计时器，通过系统通知感知通信路径变化和键盘断开。
 

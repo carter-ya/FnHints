@@ -1,6 +1,6 @@
 # RightCtrlHints
 
-[简体中文](README.zh-CN.md) · [Download DMG](https://github.com/carter-ya/RightCtrlHints/releases/latest/download/RightCtrlHints.dmg) · [Setup](#setup) · [Swap Command and Option](#optional-command-and-option-swap) · [Start at login](#start-at-login) · [Standalone rule](rules/RightCtrlHints.standalone.json) · [License](LICENSE)
+[简体中文](README.zh-CN.md) · [Download DMG](https://github.com/carter-ya/RightCtrlHints/releases/latest/download/RightCtrlHints.dmg) · [Setup](#setup) · [Trigger and layout](#trigger-and-layout) · [Start at login](#start-at-login) · [Standalone rule](rules/RightCtrlHints.standalone.json) · [License](LICENSE)
 
 **Use a Windows keyboard on your Mac? Hold Right Ctrl to see your Mac shortcuts.**
 
@@ -8,7 +8,7 @@ A Windows keyboard may have a row of plain F-keys or an Fn layer with media cont
 
 ![Example of the on-screen shortcut panel. Right Ctrl and F11 are held, highlighting Volume down in blue.](docs/shortcuts-en.svg)
 
-**Try turning the volume down.** Hold <kbd>Right Ctrl</kbd> for **0.5 seconds**. The panel appears at the bottom of the display under your pointer. Keep holding it and press <kbd>F11</kbd>. The volume goes down and F11 lights up blue. Release Right Ctrl to hide the panel.
+**Try the default trigger.** Hold <kbd>Right Ctrl</kbd> for **0.5 seconds**. The panel appears at the bottom of the display under your pointer. Keep holding it and press <kbd>F11</kbd>. The volume goes down and F11 lights up blue. Release Right Ctrl to hide the panel.
 
 Already know the shortcut? Press **Right Ctrl + F11** immediately. Only the panel waits half a second.
 
@@ -19,13 +19,13 @@ Already know the shortcut? Press **Right Ctrl + F11** immediately. Only the pane
 | [Shortcuts only](rules/RightCtrlHints.standalone.json) | Karabiner-Elements | All 12 shortcuts without the panel. No extra app, build step or account ID. |
 | [Shortcuts with the panel](rules/RightCtrlHints.template.json) | Karabiner-Elements and RightCtrlHints.app | The same shortcuts plus the guide and live highlighting. The shortcuts keep working after you quit the app. |
 
-Both rules target external keyboards only. They leave the MacBook keyboard, left Ctrl and the keyboard's own Fn layer alone. Use both keys on the same keyboard. It must send a distinct right Control key and standard function keys.
+Both files use Right Ctrl and affect only external keyboards. To change the trigger, generate a preset in the app. Use the trigger and F-key on the same keyboard.
 
 The panel follows your macOS preferred language order. It supports English, Simplified and Traditional Chinese, Japanese, Korean, Spanish, French, German, Italian, Portuguese, Russian, Arabic, Hindi, Indonesian, Turkish and Vietnamese. It falls back to English if none match. Restart the app after changing language preferences.
 
 ## Shortcut reference
 
-Hold **Right Ctrl** and press one key below.
+Hold your trigger (default **Right Ctrl**) and press one key below.
 
 | Key | macOS action | Key | macOS action |
 | :---: | --- | :---: | --- |
@@ -40,12 +40,12 @@ Hold **Right Ctrl** and press one key below.
 
 Download **`RightCtrlHints.dmg`** and **`RightCtrlHints.dmg.sha256`** from the same [GitHub release](https://github.com/carter-ya/RightCtrlHints/releases). [Check the download](#check-the-download) before installing. Requires macOS 14 or later on Apple silicon or Intel.
 
-**One rule handles Right Ctrl + F1–F12 and optional Command/Option swaps on selected keyboards.** No compiler, manual device IDs or JSON editing required.
+**One rule handles your trigger + F1–F12 and the layout for each keyboard model.** No compiler, manual device IDs or JSON editing required.
 
 1. Install [Karabiner-Elements](https://karabiner-elements.pqrs.org/) 16 or later, complete the permission prompts and turn on **Devices → Modify events** for your external keyboards.
 2. Open the DMG, drag **RightCtrlHints** to **Applications**, then launch the installed copy. Quit any older copy first. If macOS cannot verify the developer, see [First launch](#first-launch). **Shortcuts & Keyboards** opens on first launch. Reopen it from the keyboard icon in the menu bar.
-3. Choose **Shortcuts with panel** or **Shortcuts only**. Check any keyboards that should swap Command and Option. Click **Save Preset and Open Karabiner**.
-4. In **Complex Modifications → Add predefined rule**, find **RightCtrlHints** and enable the rule. Test **Right Ctrl + F11** to lower the volume. With the panel enabled, hold Right Ctrl for half a second to see the shortcuts.
+3. Click a key in the **Windows keyboard** row and pick a layout for each keyboard model. Uncheck **Show shortcuts after holding for 0.5 seconds** for shortcuts only. Click **Save Preset and Open Karabiner**.
+4. In **Complex Modifications → Add predefined rule**, enable **RightCtrlHints**. Test **trigger + F11** to lower the volume. With the panel enabled, hold the trigger for half a second to see the shortcuts.
 
 **When updating**, save the preset, remove previous RightCtrlHints shortcut and swap rules from Complex Modifications, then enable the new preset. Active copies do not update automatically. RightCtrlHints writes only `RightCtrlHints.generated.json` in the [preset directory](https://karabiner-elements.pqrs.org/docs/json/location/) and leaves the active profile untouched. In shortcuts-only mode you can quit the app after enabling the rule.
 
@@ -82,7 +82,7 @@ make app
 
 Drag `build/RightCtrlHints.app` into Applications and follow the setup steps above. The panel requires [send_user_command in Karabiner 16](https://karabiner-elements.pqrs.org/docs/releasenotes/#karabiner-elements-1600). Native Liquid Glass requires Xcode 26 or later and macOS 26 or later. Older versions use frosted glass.
 
-[GitHub Actions](https://github.com/carter-ya/RightCtrlHints/actions/workflows/check.yml) builds the universal installer on a GitHub-hosted macOS runner. Manual runs and pushes to `release/` branches produce a `RightCtrlHints-universal` test artifact. Push a version tag matching `Info.plist` (for example, `v1.4`) to publish. CI verifies both architectures, signatures and disk image, then a separate job rechecks SHA-256 and publishes those exact files to GitHub Releases.
+[GitHub Actions](https://github.com/carter-ya/RightCtrlHints/actions/workflows/check.yml) builds the universal installer on a GitHub-hosted macOS runner. Manual runs and pushes to `release/` branches produce a `RightCtrlHints-universal` test artifact. Push a version tag matching `Info.plist` (for example, `v1.5`) to publish. CI verifies both architectures, signatures and disk image, then a separate job rechecks SHA-256 and publishes those exact files to GitHub Releases.
 
 ## Start at login
 
@@ -103,21 +103,20 @@ If you already have the app, run this from the repository root to prepare the pa
 sed "s/__UID__/$(id -u)/g" rules/RightCtrlHints.template.json | pbcopy
 ~~~
 
-## Optional Command and Option swap
+## Trigger and layout
 
-Open **Shortcuts & Keyboards** from the keyboard icon in the menu bar, select keyboards by name, then save and enable the combined rule as described in [Setup](#setup). To undo swaps, uncheck all keyboards and replace the active rule. Previously selected offline keyboards remain listed by ID. Some mouse receivers also report keyboard functionality.
+- **Trigger.** Choose left or right Ctrl, Win or Alt, or choose Menu or Fn. The blue key applies to all external keyboards. Space is for reference only. Tap Menu alone for less than half a second to retain its usual action. For Fn, use Karabiner-EventViewer to check that the keyboard sends a separate Fn event and standard F1–F12 events while Fn is held. Some keyboards handle Fn internally.
+- **Layout.** Pick each model from the Keyboard menu. With Windows default, Win sends ⌘ and Alt sends ⌥. Mac layout swaps them so Alt next to Space sends ⌘. The symbols on the keycaps update. If you chose Right Alt, the physical Right Alt + F11 lowers volume in either layout.
+- **Devices.** Layouts apply to [vendor and product ID pairs](https://karabiner-elements.pqrs.org/docs/json/complex-modifications-manipulator-definition/conditions/device/#multiple-identifiers). Offline models using Mac layout stay listed until you switch them back. With no model available, you can preview layouts. Restore Defaults resets all layouts, the trigger and the panel preference when you save and re-enable the preset.
+- **Separate swaps.** Use **Copy Separate Swap Rule** or `make swap` for swaps alone. For Win or Alt triggers, use the combined preset and remove any separate swap rules.
 
-Shortcuts apply to all external keyboards. Swaps apply to selected [vendor and product ID pairs](https://karabiner-elements.pqrs.org/docs/json/complex-modifications-manipulator-definition/conditions/device/#multiple-identifiers), including other keyboards with the same pair. The left-side swap works with additional modifiers held. The right-side swap applies without additional modifiers.
-
-To keep an existing shortcut rule, use **Copy Separate Swap Rule** or `make swap`, then paste it into **Add your own rule**. Avoid enabling a separate swap alongside a combined rule with swaps.
-
-**Optional CLI workflow.** To combine swaps and shortcuts in one rule, repeat `--swap VENDOR_ID PRODUCT_ID`. Replace the example numbers with decimal IDs from the list. For shortcuts only, add `--standalone` after `--rule`.
+**Optional CLI workflow.** `--trigger` accepts `left_control`, `right_control`, `left_command`, `right_command` (Win), `left_option`, `right_option` (Alt), `application` (Menu) or `fn`. To combine swaps and shortcuts in one rule, repeat `--swap VENDOR_ID PRODUCT_ID`. Replace the example numbers with decimal IDs from the list. For shortcuts only, add `--standalone` after `--rule`.
 
 ~~~sh
 make app
 bin=build/RightCtrlHints.app/Contents/MacOS/RightCtrlHints
 "$bin" --list-keyboards
-"$bin" --rule --swap 1234 5678 --swap 4321 8765 > build/custom.json && pbcopy < build/custom.json
+"$bin" --rule --trigger right_option --swap 1234 5678 --swap 4321 8765 > build/custom.json && pbcopy < build/custom.json
 ~~~
 
 Use the combined rule to replace the original shortcut rule.
@@ -125,14 +124,14 @@ Use the combined rule to replace the original shortcut rule.
 ## Troubleshooting and removal
 
 - **No panel** — Confirm you enabled the rule with the panel. Open the app again for a three-second preview. Check that just one copy is running and that the rule was generated under the current account.
-- **Unexpected media actions** — Check for `right_control` and standard `f1`–`f12` events in Karabiner-EventViewer. Some keyboards need Fn Lock or a firmware mode change.
+- **Unexpected media actions** — Check for your trigger and standard `f1`–`f12` events in Karabiner-EventViewer. Some keyboards need Fn Lock or a firmware mode change.
 - **A tile lights up but the action has no effect** — The tile confirms the key event. Dictation needs to be enabled in macOS. Brightness depends on the display, and playback commands depend on the media app.
 - **Multiple keyboards** — The panel shares one set of pressed keys. Unplugging an external keyboard resets it.
 - **Uninstall** — Remove the rule in Karabiner, delete `~/.config/karabiner/assets/complex_modifications/RightCtrlHints.generated.json` if present, remove the login item, quit RightCtrlHints from its keyboard menu in the menu bar and delete the app. Quitting the panel alone leaves the Karabiner mappings active.
 
 ## Development and privacy
 
-[Shortcuts.swift](Sources/Shortcuts.swift) defines the shared actions and panel icons. [PanelText.swift](Sources/PanelText.swift) contains localized titles and F1–F12 labels. In panel mode, Karabiner sends the panel a key number and a pressed/released flag through a [local Unix datagram socket](https://karabiner-elements.pqrs.org/docs/json/complex-modifications-manipulator-definition/to/send-user-command/). The app accepts key numbers 0–12. It does not capture typed text, request Input Monitoring access, send analytics or contact a network service. Karabiner manages its own permissions.
+[Shortcuts.swift](Sources/Shortcuts.swift) defines the shared actions and panel icons. [PanelText.swift](Sources/PanelText.swift) contains localized titles and F1–F12 labels. In panel mode, Karabiner sends the panel a key number, a pressed/released flag and, on a non-default trigger press, its key code through a [local Unix datagram socket](https://karabiner-elements.pqrs.org/docs/json/complex-modifications-manipulator-definition/to/send-user-command/). The app accepts key numbers 0–12. It does not capture typed text, request Input Monitoring access, send analytics or contact a network service. Karabiner manages its own permissions.
 
 [State.swift](Sources/State.swift) handles the 500 ms delay and 110 ms tap highlight. The app schedules a one-shot timer only when a display change is due. It watches socket changes and keyboard removal through system notifications.
 

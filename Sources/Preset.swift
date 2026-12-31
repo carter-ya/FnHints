@@ -5,6 +5,7 @@ import Foundation
 // One predefined rule for this account. Only Karabiner edits the active profile.
 struct Preset: Equatable {
   var standalone = false
+  var trigger: Trigger = .rightCtrl
   var swaps: [Karabiner.Device] = []
 
   static let file = FileManager.default.homeDirectoryForCurrentUser
@@ -29,16 +30,25 @@ struct Preset: Equatable {
       return .init(vendor: v, product: p)
     }
     let standalone = mappings.first?["to_after_key_up"] == nil
+    // Shortcuts-only presets can begin directly with F1.
+    guard let from = mappings.first?["from"] as? Object,
+      let code = from["key_code"] as? String
+    else { throw CocoaError(.fileReadCorruptFile) }
+    let modifiers = from["modifiers"] as? [String: [String]]
+    let key = code == "f1" ? modifiers?["mandatory"]?.first : code
+    guard let key, let trigger = Trigger(rawValue: key) else {
+      throw CocoaError(.fileReadCorruptFile)
+    }
     // Refuse to overwrite a foreign or hand-edited rule pack.
-    let expected = try Karabiner.asset(standalone: standalone, swaps: swaps)
+    let expected = try Karabiner.asset(standalone: standalone, swaps: swaps, trigger: trigger)
     guard (asset as NSDictionary).isEqual(try JSONSerialization.jsonObject(with: expected))
     else { throw CocoaError(.fileWriteFileExists) }
-    return Preset(standalone: standalone, swaps: swaps)
+    return Preset(standalone: standalone, trigger: trigger, swaps: swaps)
   }
 
   func save(to url: URL) throws {
     if try Self.read(from: url) == self { return }
-    let data = try Karabiner.asset(standalone: standalone, swaps: swaps)
+    let data = try Karabiner.asset(standalone: standalone, swaps: swaps, trigger: trigger)
     try FileManager.default.createDirectory(
       at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
     try data.write(to: url, options: .atomic)

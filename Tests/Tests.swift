@@ -7,6 +7,7 @@ func check(_ ok: Bool, _ description: String) {
 }
 func testLogic() {
   testRules()
+  try! testTriggers()
   testKeyboards()
   try! testPresets()
   testPanelText()
@@ -85,7 +86,7 @@ final class DesktopTests {
   var recovered = false
   init(_ app: Agent) { self.app = app }
   func send(_ k: Int, _ down: Bool) {
-    let packet = try! JSONEncoder().encode(Button(key: k, down: down))
+    let packet = try! JSONEncoder().encode(Button(key: k, down: down, trigger: k == 0 && down ? .rightAlt : nil))
     check(Bridge.send(packet, to: app.endpoint.path), "test socket")
   }
   func after(_ delay: Double, _ fn: @escaping () -> Void) {
@@ -152,6 +153,7 @@ final class DesktopTests {
     }
     after(1.45) {
       check(self.app.hud.isVisible && self.app.deadline == nil, "hold must be steady")
+      check(self.app.hud.title == PanelText.preferred(Locale.preferredLanguages).heading(.rightAlt), "live trigger")
       self.checkBackground()
       self.testKey(1)
     }
@@ -216,6 +218,9 @@ func testPanelText() {
   check(PanelText.preferred(["zz"]) == texts["en"] && PanelText.preferred([]) == texts["en"],
     "English fallback")
   for (code, text) in texts {
+    for key in Trigger.allCases {
+      check(text.heading(key).contains(key.cap) && !text.heading(key).contains("%@"), "title \(code)")
+    }
     check(!text.title.isEmpty && text.labels.count == Shortcut.all.count, "panel text \(code)")
     check(text.labels.allSatisfy { !$0.isEmpty }, "empty label \(code)")
     for width: CGFloat in [375, 500, 930, 1280, 1920] {
@@ -431,4 +436,85 @@ func testPresets() throws {
   check((try? Preset().save(to: file)) == nil, "reject custom preset")
   check(try Data(contentsOf: file) == foreign, "custom file unchanged")
   print("PASS combined presets, both modes, reconnects, updates and file protection")
+}
+
+func testTriggers() throws {
+  typealias Object = Karabiner.Object
+  let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+  defer { try? FileManager.default.removeItem(at: file) }
+  let device = Karabiner.Device(vendor: 10, product: 20)
+  for key in Trigger.allCases {
+    for standalone in [false, true] {
+      for swapped in [false, true] {
+        let preset = Preset(standalone: standalone, trigger: key, swaps: swapped ? [device] : [])
+        try preset.save(to: file)
+        check(try Preset.read(from: file) == preset, "round-trip \(preset)")
+        let args = ["--rule"] + (standalone ? ["--standalone"] : [])
+          + ["--trigger", key.rawValue] + (swapped ? ["--swap", "10", "20"] : [])
+        let data = try Karabiner.export(args)
+        let rule = try JSONSerialization.jsonObject(with: data) as! Object
+        let entries = rule["manipulators"] as! [Object]
+        check(String(decoding: data, as: UTF8.self).contains("send_user_command") != standalone,
+          "standalone must not contact HUD")
+        func source(_ entry: Object) -> String { (entry["from"] as! Object)["key_code"] as! String }
+        let triggers = entries.filter { source($0) == key.rawValue }
+        let alternate = swapped ? key.swapped : nil
+        let layer = key == .menu || alternate != nil
+        check(triggers.count == (alternate != nil ? 2 : (layer || !standalone ? 1 : 0)),
+          "one handler per physical key and layout")
+        for (index, entry) in triggers.enumerated() {
+          let conditions = entry["conditions"] as! [Object]
+          let id = (conditions[0]["identifiers"] as! [Object])[0]
+          let specific = alternate != nil && index == 0
+          check((id["vendor_id"] != nil) == specific, "model override precedes fallback")
+          let actions = entry["to"] as! [Object]
+          if key == .menu {
+            check((entry["to_if_alone"] as? [Object])?.first?["key_code"] as? String == "application",
+              "preserve menu tap")
+          } else {
+            check(actions.last?["key_code"] as? String == (specific ? alternate : key)?.rawValue,
+              "correct modifier output")
+          }
+          if layer {
+            let flag = actions.compactMap { $0["set_variable"] as? Object }.first!
+            check(flag["value"] as? Bool == true && flag["key_up_value"] as? Bool == false,
+              "hold flag resets on release")
+          }
+          if !standalone {
+            let command = actions[0]["send_user_command"] as! Object
+            let packet = try JSONSerialization.data(withJSONObject: command["payload"]!)
+            var state = HintState()
+            state.preview(at: 0, trigger: .fn)
+            state.receive(Button.parse(packet)!, at: 1)
+            check(state.trigger == key, "actual trigger overrides preview")
+          }
+        }
+        for i in 1...12 {
+          let matches = entries.filter { source($0) == "f\(i)" }
+          check(matches.count == (alternate == nil ? 1 : 2), "cover both layouts")
+          for (index, entry) in matches.enumerated() {
+            let from = entry["from"] as! Object
+            let modifier = (from["modifiers"] as? [String: [String]])?["mandatory"]
+            let expected = index == 0 ? key : alternate!
+            check(modifier == (key == .menu ? nil : [expected.rawValue]), "F-key modifier")
+            let conditions = entry["conditions"] as! [Object]
+            let gate = conditions.first { $0["type"] as? String == "variable_if" }
+            check((gate != nil) == layer, "physical key gate")
+            if layer {
+              let actions = triggers[0]["to"] as! [Object]
+              let flag = actions.compactMap { $0["set_variable"] as? Object }.first!
+              check(gate?["name"] as? String == flag["name"] as? String && gate?["value"] as? Bool == true,
+                "F-key gated by selected cap")
+            }
+          }
+        }
+      }
+    }
+  }
+  for args in [["--trigger"], ["--trigger", "left_shift"], ["--trigger", "fn", "--trigger", "application"]] {
+    check((try? Karabiner.export(["--rule"] + args)) == nil, "invalid trigger")
+  }
+  check(Button.parse(Data(#"{"key":0,"down":true,"trigger":"unknown"}"#.utf8)) == nil, "unknown trigger")
+  check(PanelText.preferred(["zh"]).heading(.rightAlt) == "右 Alt 快捷键", "physical label")
+  print("PASS eight physical triggers × two layouts × two modes, preset and HUD labels")
 }

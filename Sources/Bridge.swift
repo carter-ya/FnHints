@@ -7,6 +7,7 @@ import Foundation
 struct Button: Codable, Equatable {
   let key: Int
   let down: Bool
+  var trigger: Trigger? = nil
   static func parse(_ payload: Data) -> Button? {
     guard payload.count <= 128, let event = try? JSONDecoder().decode(Button.self, from: payload),
       (0...12).contains(event.key)

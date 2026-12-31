@@ -4,7 +4,7 @@ import AppKit
 
 final class SwapPicker: NSObject {
   static let chinese = Locale.preferredLanguages.first?.hasPrefix("zh") == true
-  static let title = chinese ? "互换 Command 和 Option" : "Swap Command and Option"
+  static let title = chinese ? "互换 Win 和 Alt 的功能" : "Swap Win and Alt"
   private var boxes: [NSButton] = []
   private var copyButton: NSButton?
   private var showing = false
@@ -102,8 +102,8 @@ final class SwapPicker: NSObject {
     result.messageText = zh ? "互换规则已复制" : "Swap rule copied"
     result.informativeText =
       zh
-      ? "在「复杂修改 → 添加自定义规则」中全选示例，粘贴并保存。已有单独的互换规则时，请直接编辑它。保留右 Ctrl 快捷键规则。"
-      : "In Complex Modifications → Add your own rule, replace the sample, paste and save. If you already have a separate swap rule, edit it. Keep the Right Ctrl rule."
+      ? "在「复杂修改 → 添加自定义规则」中全选示例，粘贴并保存。已有单独的互换规则时，请直接编辑它。若使用 Win 或 Alt 触发快捷键，请改用设置中的合并规则。"
+      : "In Complex Modifications → Add your own rule, replace the sample, paste and save. If you already have a separate swap rule, edit it. For Win or Alt triggers, use the combined rule in Settings."
     result.addButton(withTitle: zh ? "打开 Karabiner-Elements" : "Open Karabiner-Elements")
     result.addButton(withTitle: zh ? "完成" : "Done")
     if result.runModal() == .alertFirstButtonReturn {

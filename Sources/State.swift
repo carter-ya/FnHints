@@ -7,13 +7,16 @@ struct HintState {
   static let delay = 0.5
   static let minimumFlash = 0.110
 
+  private(set) var trigger = Trigger.rightCtrl
   private(set) var revealAt: Double?
   private var previewUntil: Double?
   private var pressed = Set<Int>()
   private var flashEnds = [Int: Double]()
 
-  mutating func preview(at now: Double) {
-    if revealAt == nil { previewUntil = now + 3 }
+  mutating func preview(at now: Double, trigger: Trigger = .rightCtrl) {
+    guard revealAt == nil else { return }
+    self.trigger = trigger
+    previewUntil = now + 3
   }
 
   mutating func receive(_ event: Button, at now: Double) {
@@ -21,6 +24,7 @@ struct HintState {
       if !event.down {
         self = HintState()
       } else if revealAt == nil {
+        trigger = event.trigger ?? .rightCtrl
         previewUntil = nil
         revealAt = now + Self.delay
       }
